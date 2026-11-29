@@ -99,9 +99,13 @@
     const W = Math.max(1, Math.min(12, S.oldi)), D = Math.max(1, Math.min(12, S.chiqish));
     const hF = 2.55, hB = 2.55 + Math.min(0.45, D * 0.06); // old pastki balandlik va devor tomoni (qiyalik suv uchun)
     const F = [];
-    // Old stoykalar 100×100 (6565). Kenglik 6 m dan oshsa — o'rtada qo'shimcha stoyka.
-    const posts = [0, W - 0.1]; if (W > 6) posts.push(W / 2 - 0.05);
-    posts.forEach((x) => box(F, x, 0, D - 0.1, x + 0.1, hF, D, RAL7016));
+    // Stoykalar 100×100 (6565). Qoida (Abdujabbor): stoykalar orasi 4 m gacha bo'ladi, 4 m dan oshsa oraliqqa stoyka qo'shiladi.
+    const ORALIQ = 4, nx = Math.max(1, Math.ceil(W / ORALIQ - 1e-9)), nz = Math.max(1, Math.ceil(D / ORALIQ - 1e-9));
+    for (let i = 0; i <= nx; i++) { const x = ((W - 0.1) * i) / nx; box(F, x, 0, D - 0.1, x + 0.1, hF, D, RAL7016); }   // old tomon
+    for (let j = 1; j < nz; j++) {                                                                                         // yon tomonlar (chiqishi 4 m dan oshsa)
+      const z = (D * j) / nz - 0.05, yb = hB + 0.12 + (hF + 0.125 - hB - 0.12) * (z / D) - 0.15;
+      [0, W - 0.1].forEach((x) => box(F, x, 0, z, x + 0.1, yb, z + 0.1, RAL7016));
+    }
     // Old suv tarnovi 158×125 (5935)
     box(F, -0.02, hF, D - 0.158, W + 0.02, hF + 0.125, D + 0.01, RAL7016);
     // Devor profili
