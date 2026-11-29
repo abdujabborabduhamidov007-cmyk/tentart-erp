@@ -278,8 +278,10 @@ html.lenis,html.lenis body{height:auto}
 .kalk-box{background:var(--paper);color:var(--text);padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:18px}
 .kalk-box input:not([type]),.kalk-box input[inputmode]{font:700 28px/1 var(--sans);padding:12px 14px;border:1px solid #D9CFBE;background:#fff;color:var(--text);width:100%}
 .kalk-box input[type=range]{width:100%;accent-color:var(--gold-ink)}
-.k-led{display:flex;gap:10px;align-items:center;font-size:var(--s-small);font-weight:700;color:var(--text-2)}
-.k-led input{width:18px;height:18px;accent-color:var(--gold-ink)}
+.k-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.k-tg{min-height:48px;font:700 15px/1 var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
+.k-tg[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.k-tg:active{transform:scale(.97)}
 .k-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E8E0D2;font-size:15px}
 .k-row b{text-align:right}
 .k-sum{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:12px}
@@ -315,7 +317,33 @@ html.lenis,html.lenis body{height:auto}
       <p class="lead" data-rise style="--i:1">O'z sexda yasaymiz, o'zimiz o'rnatamiz. Zamer bepul, kafolat 3 yil.</p>
       <div class="acts" data-rise style="--i:2">
         <a href="#zamer" class="btn">Bepul zamerga yozilish</a>
-        <a href="#ishlarimiz" class="link">Ishlarimizni ko'rish</a>
+        <a href="#kalk" class="link">Pergola narxini hisoblash</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="kalk" data-tone="dark" class="kalk pad" aria-labelledby="kalk-h">
+    <div class="kalk-h">
+      <h2 id="kalk-h" class="rv">Pergola narxini o'zingiz hisoblang</h2>
+      <p class="lead rv">O'lchamni kiriting — narx va pergolaning ko'rinishi darhol chiqadi. Kenan Metal profillari, PVC mato, ichida LED.</p>
+    </div>
+    <div class="kalk-g">
+      <div class="kalk-3d rv">
+        <canvas id="k-cv" aria-label="Kiritilgan o'lchamdagi pergolaning 3D ko'rinishi. Barmoq yoki sichqoncha bilan aylantiring." role="img"></canvas>
+        <span class="k-hint">Aylantirish uchun suring</span>
+      </div>
+      <div class="kalk-box rv">
+        <label class="f">Oldi (kengligi), metr
+          <input id="k-oldi" inputmode="decimal" autocomplete="off" value="5">
+          <input id="k-oldi-r" type="range" min="1.5" max="8.5" step="0.05" value="5" aria-label="Oldi, metr">
+        </label>
+        <label class="f">Chiqishi (devordan oldinga), metr
+          <input id="k-chiqish" inputmode="decimal" autocomplete="off" value="4">
+          <input id="k-chiqish-r" type="range" min="1.5" max="9" step="0.05" value="4" aria-label="Chiqishi, metr">
+        </label>
+        <div class="k-btns"><button type="button" class="k-tg" id="k-ochiq" aria-pressed="true">Yopish</button><button type="button" class="k-tg" id="k-led" aria-pressed="true">LED o'chirish</button></div>
+        <div id="k-natija" aria-live="polite"></div>
+        <a href="#zamer" class="btn" id="k-zamer">Shu o'lcham bilan zamerga yozilish</a>
       </div>
     </div>
   </section>
@@ -369,32 +397,6 @@ html.lenis,html.lenis body{height:auto}
           <img src="/site/img/hero-keng-2.jpg" width="1920" height="1080" alt="Do'kon kirishidagi buklanadigan shisha eshiklar va pergola" loading="lazy">
           <a href="#zamer" class="btn" data-turi="Giyotin">Zamerga yozilish</a>
         </article>
-      </div>
-    </div>
-  </section>
-
-  <section id="kalk" data-tone="dark" class="kalk pad" aria-labelledby="kalk-h">
-    <div class="kalk-h">
-      <h2 id="kalk-h" class="rv">Pergola narxini o'zingiz hisoblang</h2>
-      <p class="lead rv">O'lchamni kiriting — narx va pergolaning ko'rinishi darhol chiqadi. Kenan Metal profillari, PVC mato, ichida LED.</p>
-    </div>
-    <div class="kalk-g">
-      <div class="kalk-3d rv">
-        <canvas id="k-cv" aria-label="Kiritilgan o'lchamdagi pergolaning 3D ko'rinishi. Barmoq yoki sichqoncha bilan aylantiring." role="img"></canvas>
-        <span class="k-hint">Aylantirish uchun suring</span>
-      </div>
-      <div class="kalk-box rv">
-        <label class="f">Oldi (kengligi), metr
-          <input id="k-oldi" inputmode="decimal" autocomplete="off" value="5">
-          <input id="k-oldi-r" type="range" min="1.5" max="8.5" step="0.05" value="5" aria-label="Oldi, metr">
-        </label>
-        <label class="f">Chiqishi (devordan oldinga), metr
-          <input id="k-chiqish" inputmode="decimal" autocomplete="off" value="4">
-          <input id="k-chiqish-r" type="range" min="1.5" max="9" step="0.05" value="4" aria-label="Chiqishi, metr">
-        </label>
-        <label class="k-led"><input type="checkbox" id="k-led" checked> Kechki ko'rinish (LED yoqilgan)</label>
-        <div id="k-natija" aria-live="polite"></div>
-        <a href="#zamer" class="btn" id="k-zamer">Shu o'lcham bilan zamerga yozilish</a>
       </div>
     </div>
   </section>
