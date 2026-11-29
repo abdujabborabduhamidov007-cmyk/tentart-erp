@@ -16,12 +16,13 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `oila.html` | Oila byudjeti (shaxsiy) | `/oila` |
 | `darslik.html` | To'rt imom darsligi (shaxsiy) | `/darslik` |
 | `site/index.html` | Mijozlar sayti | tentart.uz |
+| `site/kalk.js` | Saytdagi pergola narx kalkulyatori + 3D ko'rinish (Kenan profillari) | tentart.uz `#kalk` |
 | `api/claude.js` | Vercel funksiya: Claude API proksi (`ANTHROPIC_API_KEY` env'da) | `/api/claude` |
 | `vercel.json` | Yo'naltirishlar (rewrites) va headerlar | — |
 
 ## Biznes qoidalari (buzma)
 - Rollar: Owner, Menejer, Zamershik, Usta, Kassir. **Ustalar va operator narxlarni ko'rmaydi** — faqat zakaz ma'lumoti.
-- Mijozlar sayti (tentart.uz) **narx ko'rsatmaydi**. Telefon: +998 97 920-00-01.
+- Mijozlar sayti (tentart.uz) narx ko'rsatmaydi — **istisno: pergola kalkulyatori** (`site/kalk.js`, egasi 2026-11-29 so'radi): faqat montajsiz narx, Abdujabbor bergan jadval + $5, o'lcham kichik 0,5 m pog'onadan narx oladi. Telefon: +998 97 920-00-01.
 - Buxgalteriya: "Asosiy" = pergola, "Qo'shimcha" = oyna. Xushnudning Excel tuzilmasiga mos bo'lsin.
 - "ERP'ga qo'sh" (mijoz/KP) = jonli "Zamer voronkasi" kanbani (Zamer → KP tayyor → Zakaz), eski zakazlar ro'yxati emas.
 
