@@ -144,11 +144,13 @@ nav button.on{color:var(--acc);font-weight:600}
   <section class="view on" id="v-home">
     <div class="alert" id="alert"></div>
     <div class="card">
-      <div class="stats tri" style="grid-template-columns:1fr 1fr 1fr;margin-top:0">
-        <div class="stat"><div class="small">Prixod</div><b id="hInc" style="color:var(--acc)">0</b></div>
-        <div class="stat"><div class="small">Rasxod</div><b id="hExp" style="color:var(--bad)">0</b></div>
-        <div class="stat"><div class="small">Qoldiq</div><b id="hBal">0</b></div>
+      <div class="stats" style="margin-top:0">
+        <div class="stat"><div class="small">O'tgan oylardan qolgan</div><b id="hCarry" style="color:var(--ink)">0</b></div>
+        <div class="stat"><div class="small">+ Prixod</div><b id="hInc" style="color:var(--acc)">0</b></div>
+        <div class="stat"><div class="small">− Rasxod</div><b id="hExp" style="color:var(--bad)">0</b></div>
+        <div class="stat" style="background:var(--acc2)"><div class="small">= Qoldiq</div><b id="hBal">0</b></div>
       </div>
+      <div class="small" style="margin-top:6px">Oy oxirida qoldiq keyingi oyga o'zi o'tadi.</div>
       <div class="row small" style="margin-top:10px"><span>🏦 Depozitlarda (alohida turgan pul)</span><b id="hDep" style="color:var(--ink)">0</b></div>
     </div>
     <div class="card jamcard" style="border:2px solid var(--acc)"></div>
@@ -600,7 +602,8 @@ function render(){
   renderFixed();
   const incT = incRows.reduce((s,r)=>s+uzs(r),0);
   $("hInc").textContent = fmt(incT); $("hExp").textContent = fmt(total);
-  const bal = incT-total; $("hBal").textContent = fmt(bal); $("hBal").style.color = bal<0?"var(--bad)":"var(--ink)";
+  const carry = carryBefore(monthKey()); $("hCarry").textContent = fmt(carry); $("hCarry").style.color = carry<0?"var(--bad)":"var(--ink)";
+  const bal = carry+incT-total; $("hBal").textContent = fmt(bal); $("hBal").style.color = bal<0?"var(--bad)":"var(--ink)";
   renderList(); renderInc(); if(typeof renderDeps==="function" && deps) renderDeps();
 }
 
@@ -911,11 +914,21 @@ function renderJam(){
       <div class="stat"><div class="small">Dollarda</div><b style="font-size:20px;color:var(--acc)">${sgn(d,usd)}</b></div>
       <div class="stat"><div class="small">So'mda</div><b style="font-size:20px;color:var(--acc)">${sgn(u,som)}</b></div>
     </div>
+    ${(()=>{ const now=new Date(), mk=now.getFullYear()+"-"+pad(now.getMonth()+1), c=carryBefore(mk);
+      return `<div class="row" style="margin-top:8px;background:var(--bg);border-radius:12px;padding:10px 12px"><span class="small">📅 Oylardan qolgan pul<br>(har oy avtomatik qo'shiladi)</span><b style="font-size:17px;color:${c<0?"var(--bad)":"var(--acc)"}">${sgn(c,som)}</b></div>`; })()}
     <div class="small" style="margin-top:6px">Prixod hisoblanmaydi — undan ehson qayta olinmaydi.</div>
     <div class="two"><button class="btn" data-jadd style="margin-top:0">+ Qo'shish</button><button class="btn ghost" data-jhist style="margin-top:0">${jamOpen?"▲ Yopish":"Tarix"}</button></div>${hist}`;
   document.querySelectorAll(".jamcard").forEach(el=>el.innerHTML=html);
 }
 async function saveJam(nj){ await db.doc("jamgarma/asosiy").set({h:nj.h}); }
+/* ---------- oylar bo'yicha qoldiq (avtomatik o'tadi) ---------- */
+let allExp = [], allInc = [];
+function carryBefore(mk){ let s=0;
+  allInc.forEach(r=>{ if(r.oy && r.oy<mk) s+=uzs(r); }); allExp.forEach(r=>{ if(r.oy && r.oy<mk) s-=uzs(r); }); return s; }
+function subscribeAll(){
+  db.collection("prixodlar").onSnapshot(s=>{ allInc = s.docs.filter(d=>d.exists).map(d=>cleanI(d.data(),d.id)).filter(r=>r.summa>0); render(); renderJam(); });
+  db.collection("rasxodlar").onSnapshot(s=>{ allExp = s.docs.filter(d=>d.exists).map(d=>clean(d.data(),d.id)).filter(r=>r.summa>0); render(); renderJam(); });
+}
 function subscribeJam(){ db.doc("jamgarma/asosiy").onSnapshot(s=>{ jam = cleanDep(s.exists? s.data() : {h:[]}, "asosiy"); renderJam(); }); }
 function openJam(t){ dmState={jam:true,t};
   $("dmTitle").textContent = t==="+" ? "💰 Jamg'armaga qo'shish" : "⚠️ Jamg'armadan olish";
@@ -1069,7 +1082,7 @@ async function start(user){
     if(x && x.cats && typeof x.cats==="object") for(const k in x.cats) if(CAT[k]) cats[k]=+x.cats[k]||0;
     settings={limit:+(x&&x.limit)||0, cats, ...normFormula(x), fv:FORM_VER, kurs:+(x&&x.kurs)||0, doimiy:normFixed(x&&x.doimiy, x&&x.fixv), fixv:FIX_VER, saudiya:normSaud(x&&x.saudiya)}; drawFunds(); render();
   });
-  subscribeMonth(); subscribeDeps(); subscribeJam(); subscribeMarks();
+  subscribeMonth(); subscribeDeps(); subscribeJam(); subscribeMarks(); subscribeAll();
 }
 init();
 </script>
