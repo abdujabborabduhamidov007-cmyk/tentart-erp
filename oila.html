@@ -151,7 +151,7 @@ nav button.on{color:var(--acc);font-weight:600}
         <div class="stat" style="background:var(--acc2)"><div class="small">= Qoldiq</div><b id="hBal">0</b></div>
       </div>
       <div class="small" style="margin-top:6px">Oy oxirida qoldiq keyingi oyga o'zi o'tadi.</div>
-      <div class="row small" style="margin-top:10px"><span>🏦 Depozitlarda (alohida turgan pul)</span><b id="hDep" style="color:var(--ink)">0</b></div>
+      <div class="row small" style="margin-top:10px"><span>💳🏦 Karta va depozitlarda</span><b id="hDep" style="color:var(--ink)">0</b></div>
     </div>
     <div class="card jamcard" style="border:2px solid var(--acc)"></div>
 
@@ -261,15 +261,16 @@ nav button.on{color:var(--acc);font-weight:600}
   <section class="view" id="v-dep">
     <div class="card jamcard" style="border:2px solid var(--acc)"></div>
     <div class="card">
-      <div class="lbl">Depozitlarda jami</div>
+      <div class="lbl">Karta va depozitlarda jami</div>
       <div class="stats" style="margin-top:6px">
         <div class="stat"><div class="small">So'mda</div><b id="depTotal" style="font-size:20px">0 so'm</b></div>
         <div class="stat"><div class="small">Dollarda</div><b id="depTotalUsd" style="font-size:20px">$0</b></div>
       </div>
+      <div id="depGroups" style="margin-top:8px"></div>
       <div class="small" style="margin-top:6px">Bu pullar sizniki, lekin cho'ntak va kassaga tushmagan. Oylik prixod va fondlarga qo'shilmaydi.</div>
     </div>
     <div id="depList"></div>
-    <button class="btn ghost" id="depAdd">+ Yangi depozit qo'shish</button>
+    <button class="btn ghost" id="depAdd">+ Yangi karta yoki depozit</button>
   </section>
 
   <section class="view" id="v-set">
@@ -365,8 +366,9 @@ nav button.on{color:var(--acc);font-weight:600}
   <div class="two"><button class="btn ghost" id="dmNo">Bekor</button><button class="btn" id="dmYes">Saqlash</button></div>
 </div></div>
 <div class="modal" id="depN"><div class="sheet">
-  <h2>Yangi depozit</h2>
-  <input id="dnName" placeholder="Nomi: masalan, Bank depoziti, Seyf, Qarzga berilgan" autocomplete="off">
+  <h2>Yangi hisob</h2>
+  <div class="curbar" style="margin:0 0 10px"><div class="seg"><button data-dntp="karta">💳 Karta</button><button data-dntp="dep" class="on">🏦 Depozit</button></div></div>
+  <input id="dnName" placeholder="Nomi: masalan, Uzcard, Humo, Bank depoziti" autocomplete="off">
   <div class="small" style="margin-top:8px">Boshlang'ich summa (ixtiyoriy). Keyin bitta depozitga so'm ham, dollar ham qo'shsa bo'ladi.</div>
   <div class="curbar"><div class="seg" id="dnCur"><button data-dncur="uzs" class="on">so'm</button><button data-dncur="usd">$</button></div></div>
   <input id="dnAmt" class="amount" inputmode="numeric" placeholder="0" style="margin-top:8px;font-size:18px">
@@ -867,7 +869,7 @@ $("saveSet").onclick = async ()=>{
 
 /* ---------- DEPOZITLAR ---------- */
 let deps = [], depOpen = {}, dmState = null, dnCur = "uzs", unsubDep = null;
-function cleanDep(x,id){ x=x||{}; return {id, n:String(x.n||"").slice(0,60), v:x.v==="usd"?"usd":"uzs", vq:+x.vq||0,
+function cleanDep(x,id){ x=x||{}; return {id, n:String(x.n||"").slice(0,60), v:x.v==="usd"?"usd":"uzs", tp:x.tp==="karta"?"karta":"dep", vq:+x.vq||0,
   h:Array.isArray(x.h)? x.h.map(m=>({id:String(m&&m.id||""), t:m&&m.t==="-"?"-":"+", s:+(m&&m.s)||0, v:(m&&m.v)==="usd"?"usd":(m&&m.v)==="uzs"?"uzs":(x.v==="usd"?"usd":"uzs"), iz:String(m&&m.iz||"").slice(0,120), sn:String(m&&m.sn||""), vq:+(m&&m.vq)||0})).filter(m=>m.s>0) : []}; }
 function depBal(d,v){ return d.h.filter(m=>m.v===v).reduce((s,m)=>s+(m.t==="+"?m.s:-m.s),0); }
 function depHas(d,v){ return d.h.some(m=>m.v===v); }
@@ -880,19 +882,24 @@ function renderDeps(){
   const tu = deps.reduce((s,d)=>s+depBal(d,"uzs"),0), td = deps.reduce((s,d)=>s+depBal(d,"usd"),0);
   $("depTotal").textContent = sgn(tu,som); $("depTotalUsd").textContent = sgn(td,usd);
   if($("hDep")) $("hDep").textContent = sgn(tu,som) + (td? " · "+sgn(td,usd) : "");
-  const list=[...deps].sort((a,b)=>a.vq-b.vq);
-  $("depList").innerHTML = list.length? list.map(d=>{
+  const grp = tp => { const g=deps.filter(d=>d.tp===tp); const u=g.reduce((s,d)=>s+depBal(d,"uzs"),0), s=g.reduce((s,d)=>s+depBal(d,"usd"),0);
+    return g.length? `<div class="row" style="padding:4px 0"><span>${tp==="karta"?"💳 Kartalarda":"🏦 Depozitlarda"}</span><b>${sgn(u,som)}${s?" · "+sgn(s,usd):""}</b></div>` : ""; };
+  $("depGroups").innerHTML = grp("karta")+grp("dep");
+  const list=[...deps].sort((a,b)=>(a.tp===b.tp?0:a.tp==="karta"?-1:1) || a.vq-b.vq);
+  let lastTp="";
+  $("depList").innerHTML = list.length? list.map(d=>{ const hdr = d.tp!==lastTp ? `<div class="day" style="margin:14px 4px 6px">${d.tp==="karta"?"💳 Kartalar":"🏦 Depozitlar"}</div>` : ""; lastTp=d.tp;
     const hist = depOpen[d.id] ? `<div class="hl">${d.h.length? [...d.h].sort((a,b)=>b.sn.localeCompare(a.sn)||b.vq-a.vq).map(m=>{ const [y,mo,dd]=(m.sn||"--").split("-");
       return `<div class="item"><div class="ic">${m.t==="+"?"➕":"➖"}</div><div class="mid"><div>${m.t==="+"?"Qo'shildi":"Olindi"}</div><div>${+dd||""} ${MONTHS[+mo-1]||""} ${y||""}${m.iz?" · "+esc(m.iz):""}</div></div>
       <div class="sum" style="color:${m.t==="+"?"var(--acc)":"var(--bad)"}">${m.t}${m.v==="usd"?"$"+fmt(m.s):fmt(m.s)+" so'm"}</div><button class="del" data-dmdel="${esc(d.id)}|${esc(m.id)}" aria-label="O'chirish">🗑️</button></div>`; }).join("")
       : `<div class="empty">Hali harakat yo'q</div>`}
-      <button class="del" data-ddel="${esc(d.id)}" style="margin-top:6px;font-size:13px;color:var(--bad)">🗑️ Depozitni o'chirish</button></div>` : "";
-    return `<div class="dep"><div class="top"><span class="nm">🏦 ${esc(d.n)}</span><span class="bal" style="text-align:right;line-height:1.25">${depBalTxt(d)}</span></div>
+      <div style="display:flex;justify-content:space-between;margin-top:6px"><button class="del" data-dtp="${esc(d.id)}" style="font-size:13px;color:var(--acc)">${d.tp==="karta"?"🏦 Depozitga o'tkazish":"💳 Kartaga o'tkazish"}</button>
+      <button class="del" data-ddel="${esc(d.id)}" style="font-size:13px;color:var(--bad)">🗑️ O'chirish</button></div></div>` : "";
+    return hdr + `<div class="dep"><div class="top"><span class="nm">${d.tp==="karta"?"💳":"🏦"} ${esc(d.n)}</span><span class="bal" style="text-align:right;line-height:1.25">${depBalTxt(d)}</span></div>
       <div class="acts"><button class="plus" data-dplus="${esc(d.id)}">+ Qo'shish</button><button class="minus" data-dminus="${esc(d.id)}">− Olish</button><button class="hist" data-dhist="${esc(d.id)}">${depOpen[d.id]?"▲":"Tarix"}</button></div>${hist}</div>`; }).join("")
-    : `<div class="card"><div class="empty">Hali depozit yo'q — pastdagi tugma bilan qo'shing</div></div>`;
+    : `<div class="card"><div class="empty">Hali karta yoki depozit yo'q — pastdagi tugma bilan qo'shing</div></div>`;
 }
 async function saveDep(d){
-  const body={n:d.n, v:d.v, vq:d.vq, h:d.h};
+  const body={n:d.n, v:d.v, tp:d.tp||"dep", vq:d.vq, h:d.h};
   if(mode==="db") await db.collection("depozitlar").doc(d.id).set(body);
   else { const all=ls.get("oila_dep",[]).filter(x=>x.id!==d.id); all.push({...body,id:d.id}); ls.set("oila_dep",all); deps=all.map(x=>cleanDep(x,x.id)); renderDeps(); }
 }
@@ -974,14 +981,19 @@ $("dmYes").onclick=async()=>{ const s=parseNum($("dmAmt").value); if(!s){ toast(
   $("dmYes").disabled=true;
   try{ await saveDep(nd); $("depM").classList.remove("on"); toast(dmState.t==="+"?"✓ Qo'shildi":"✓ Ayirildi"); }catch(e){ toast("Saqlanmadi"); }
   $("dmYes").disabled=false; };
-$("depAdd").onclick=()=>{ $("dnName").value=""; $("dnAmt").value=""; dnCur="uzs"; document.querySelectorAll("[data-dncur]").forEach(b=>b.classList.toggle("on",b.dataset.dncur==="uzs")); $("depN").classList.add("on"); };
+let dnTp="dep";
+function setDnTp(t){ dnTp=t; document.querySelectorAll("[data-dntp]").forEach(b=>b.classList.toggle("on",b.dataset.dntp===t)); }
+$("depAdd").onclick=()=>{ setDnTp("dep"); $("dnName").value=""; $("dnAmt").value=""; dnCur="uzs"; document.querySelectorAll("[data-dncur]").forEach(b=>b.classList.toggle("on",b.dataset.dncur==="uzs")); $("depN").classList.add("on"); };
 $("dnNo").onclick=()=>$("depN").classList.remove("on");
 $("dnYes").onclick=async()=>{ const n=$("dnName").value.trim(); if(!n){ toast("Nomini yozing"); return; }
   const s=parseNum($("dnAmt").value); const now=Date.now();
-  const d={id:"d"+now.toString(36), n:n.slice(0,60), v:dnCur, vq:now, h: s? [{id:"m"+now.toString(36), t:"+", s, v:dnCur, iz:"Boshlang'ich summa", sn:ymd(new Date()), vq:now}] : []};
-  try{ await saveDep(d); $("depN").classList.remove("on"); toast("✓ Depozit qo'shildi"); }catch(e){ toast("Saqlanmadi"); } };
+  const d={id:"d"+now.toString(36), n:n.slice(0,60), v:dnCur, tp:dnTp, vq:now, h: s? [{id:"m"+now.toString(36), t:"+", s, v:dnCur, iz:"Boshlang'ich summa", sn:ymd(new Date()), vq:now}] : []};
+  try{ await saveDep(d); $("depN").classList.remove("on"); toast(dnTp==="karta"?"✓ Karta qo'shildi":"✓ Depozit qo'shildi"); }catch(e){ toast("Saqlanmadi"); } };
 document.addEventListener("click", async e=>{
   const dc=e.target.closest("[data-dmcur]"); if(dc){ setDmCur(dc.dataset.dmcur); return; }
+  const tpb=e.target.closest("[data-dntp]"); if(tpb){ setDnTp(tpb.dataset.dntp); return; }
+  const dtp=e.target.closest("[data-dtp]"); if(dtp){ const d=deps.find(x=>x.id===dtp.dataset.dtp); if(!d) return;
+    try{ await saveDep({...d, tp:d.tp==="karta"?"dep":"karta"}); toast(d.tp==="karta"?"Depozitga o'tkazildi":"Kartaga o'tkazildi"); }catch(err){ toast("Saqlanmadi"); } return; }
   const c=e.target.closest("[data-dncur]"); if(c){ dnCur=c.dataset.dncur; document.querySelectorAll("[data-dncur]").forEach(b=>b.classList.toggle("on",b===c)); return; }
   const pl=e.target.closest("[data-dplus]"); if(pl){ openMove(pl.dataset.dplus,"+"); return; }
   const mi=e.target.closest("[data-dminus]"); if(mi){ openMove(mi.dataset.dminus,"-"); return; }
