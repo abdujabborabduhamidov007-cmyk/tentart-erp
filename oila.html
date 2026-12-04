@@ -105,6 +105,17 @@ nav button.on{color:var(--acc);font-weight:600}
 .dep .minus{background:var(--badbg);color:var(--bad)}
 .dep .hist{background:var(--bg);color:var(--mut);padding:10px 12px!important}
 .dep .hl{margin-top:8px;border-top:1px solid var(--line)}
+.kassa{background:linear-gradient(135deg,#1f7a5a 0%,#145943 100%);color:#fff;border-radius:22px;padding:18px 16px 14px;margin-bottom:12px;box-shadow:0 6px 18px rgba(20,89,67,.25)}
+.kassa .kt{font-size:13px;opacity:.8;letter-spacing:.3px}
+.kassa .kbig{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;margin:4px 0 14px}
+.kassa .kbig b{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.kassa .kbig span{font-size:20px;font-weight:700;opacity:.92}
+.kassa .kg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kassa .kc{background:rgba(255,255,255,.12);border:0;color:#fff;text-align:left;border-radius:14px;padding:10px 11px;font:inherit}
+.kassa .kc .ki{font-size:12px;opacity:.85}
+.kassa .kc b{display:block;font-size:15px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kassa .kc i{display:block;font-style:normal;font-size:13px;opacity:.85;margin-top:1px}
+.kassa .kc.neg b{color:#ffc9c2}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 .status{font-size:12px;color:var(--mut);text-align:center;margin:6px 0 12px}
@@ -142,6 +153,7 @@ nav button.on{color:var(--acc);font-weight:600}
 
   <!-- ASOSIY -->
   <section class="view on" id="v-home">
+    <div class="kassa" id="kassa"></div>
     <div class="alert" id="alert"></div>
     <div class="card">
       <div class="stats" style="margin-top:0">
@@ -151,7 +163,7 @@ nav button.on{color:var(--acc);font-weight:600}
         <div class="stat" style="background:var(--acc2)"><div class="small">= Qoldiq</div><b id="hBal">0</b></div>
       </div>
       <div class="small" style="margin-top:6px">Oy oxirida qoldiq keyingi oyga o'zi o'tadi.</div>
-      <div class="row small" style="margin-top:10px"><span>💳🏦 Karta va depozitlarda</span><b id="hDep" style="color:var(--ink)">0</b></div>
+      <b id="hDep" style="display:none"></b>
     </div>
     <div class="card jamcard" style="border:2px solid var(--acc)"></div>
 
@@ -606,7 +618,7 @@ function render(){
   $("hInc").textContent = fmt(incT); $("hExp").textContent = fmt(total);
   const carry = carryBefore(monthKey()); $("hCarry").textContent = fmt(carry); $("hCarry").style.color = carry<0?"var(--bad)":"var(--ink)";
   const bal = carry+incT-total; $("hBal").textContent = fmt(bal); $("hBal").style.color = bal<0?"var(--bad)":"var(--ink)";
-  renderList(); renderInc(); if(typeof renderDeps==="function" && deps) renderDeps();
+  renderList(); renderInc(); if(typeof renderDeps==="function" && deps) renderDeps(); renderKassa();
 }
 
 function incTotal(){ return incRows.reduce((s,r)=>s+uzs(r),0); }
@@ -878,7 +890,7 @@ function depBalTxt(d){ const a=[]; const u=depBal(d,"uzs"), s=depBal(d,"usd");
   if(depHas(d,"uzs")||!depHas(d,"usd")) a.push(`<span style="color:${u<0?"var(--bad)":"inherit"}">${sgn(u,som)}</span>`);
   if(depHas(d,"usd")) a.push(`<span style="color:${s<0?"var(--bad)":"inherit"}">${sgn(s,usd)}</span>`);
   return a.join("<br>"); }
-function renderDeps(){
+function renderDeps(){ setTimeout(renderKassa,0);
   const tu = deps.reduce((s,d)=>s+depBal(d,"uzs"),0), td = deps.reduce((s,d)=>s+depBal(d,"usd"),0);
   $("depTotal").textContent = sgn(tu,som); $("depTotalUsd").textContent = sgn(td,usd);
   if($("hDep")) $("hDep").textContent = sgn(tu,som) + (td? " · "+sgn(td,usd) : "");
@@ -910,7 +922,32 @@ async function removeDep(id){
 
 /* ---------- TOZA JAMG'ARMA (qulflangan) ---------- */
 let jam = {h:[]}, jamOpen=false;
-function renderJam(){
+
+/* ---------- KASSALAR dashboard ---------- */
+function renderKassa(){
+  if(!$("kassa") || typeof deps==="undefined") return;
+  const g = tp => { const a=deps.filter(d=>d.tp===tp); return {u:a.reduce((s,d)=>s+depBal(d,"uzs"),0), d:a.reduce((s,d)=>s+depBal(d,"usd"),0), n:a.length}; };
+  const k=g("karta"), dp=g("dep");
+  const ju = (typeof jam!=="undefined") ? depBal(jam,"uzs") : 0, jd = (typeof jam!=="undefined") ? depBal(jam,"usd") : 0;
+  const now=new Date(), mkNow=now.getFullYear()+"-"+pad(now.getMonth()+1);
+  const incNow = allInc.filter(r=>r.oy===mkNow).reduce((s,r)=>s+uzs(r),0), expNow = allExp.filter(r=>r.oy===mkNow).reduce((s,r)=>s+uzs(r),0);
+  const q = carryBefore(mkNow) + incNow - expNow;      // qo'ldagi (oylik hisob) qoldiq
+  const totU = k.u + dp.u + ju + q, totD = k.d + dp.d + jd;
+  const tile = (ic,nm,u,d,go,sub) => `<button class="kc${(u<0||d<0)?" neg":""}" data-go="${go}"><div class="ki">${ic} ${nm}</div>${(!u&&d)? `<b>${sgn(d,usd)}</b><i>${sub||""}</i>` : `<b>${sgn(u,som)}</b>${d?`<i>${sgn(d,usd)}</i>`:(sub?`<i>${sub}</i>`:"")}`}</button>`;
+  $("kassa").innerHTML = `<div class="kt">💼 KASSALAR — JAMI PULIM</div>
+    <div class="kbig"><b>${sgn(totU,som)}</b>${totD?`<span>+ ${sgn(totD,usd)}</span>`:""}</div>
+    <div class="kg">
+      ${tile("💳","Kartalar",k.u,k.d,"dep", k.n? k.n+" ta karta":"karta qo'shing")}
+      ${tile("🏦","Depozitlar",dp.u,dp.d,"dep", dp.n+" ta")}
+      ${tile("💰","Toza jamg'arma",ju,jd,"dep","🔒")}
+      ${tile("👛","Qo'ldagi qoldiq",q,0,"home","oylardan + shu oy")}
+    </div>`;
+}
+document.addEventListener("click", e=>{ const b=e.target.closest(".kassa [data-go]"); if(!b) return;
+  const v=b.dataset.go; if(v==="home"){ document.querySelector(".card #hBal")?.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+  document.querySelector(`nav button[data-v="${v}"]`)?.click(); });
+
+function renderJam(){ setTimeout(renderKassa,0);
   const u = depBal(jam,"uzs"), d = depBal(jam,"usd");
   const hist = jamOpen ? `<div class="hl">${jam.h.length? [...jam.h].sort((a,b)=>b.sn.localeCompare(a.sn)||b.vq-a.vq).map(m=>{ const [y,mo,dd]=(m.sn||"--").split("-");
       return `<div class="item"><div class="ic">${m.t==="+"?"➕":"➖"}</div><div class="mid"><div>${m.t==="+"?"Qo'shildi":"Olindi"}</div><div>${+dd||""} ${MONTHS[+mo-1]||""} ${y||""}${m.iz?" · "+esc(m.iz):""}</div></div>
