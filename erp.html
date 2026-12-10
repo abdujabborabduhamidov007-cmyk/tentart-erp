@@ -3297,16 +3297,6 @@ function printShartnoma(id){
   Ushbu shartnoma 2 nusxada tuzildi, har bir tomon uchun 1 tadan.
 </div>
 
-<script>
-/* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */
-function buxMore(open){
-  var b=document.getElementById('bux-more'),t=document.getElementById('bux-more-t'); if(!b) return;
-  var on = open===undefined ? b.style.display==='none' : open;
-  b.style.display=on?'':'none'; t.lastChild.textContent=on?'Boshqa hisobotlar ▾':'Boshqa hisobotlar ▸';
-  try{localStorage.setItem('buxMore',on?'1':'0')}catch(e){}
-}
-document.addEventListener('DOMContentLoaded',function(){ try{ if(localStorage.getItem('buxMore')==='1') buxMore(true); }catch(e){} });
-</script>
 </body>
 </html>`;
 
@@ -3562,5 +3552,15 @@ function kpDownload(){
 <script src="kb.js"></script>
 <script src="ph.js"></script>
 <script src="tz.js"></script>
+<script>
+/* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */
+function buxMore(open){
+  var b=document.getElementById('bux-more'),t=document.getElementById('bux-more-t'); if(!b) return;
+  var on = open===undefined ? b.style.display==='none' : open;
+  b.style.display=on?'':'none'; t.lastChild.textContent=on?'Boshqa hisobotlar ▾':'Boshqa hisobotlar ▸';
+  try{localStorage.setItem('buxMore',on?'1':'0')}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){ try{ if(localStorage.getItem('buxMore')==='1') buxMore(true); }catch(e){} });
+</script>
 </body>
 </html>
