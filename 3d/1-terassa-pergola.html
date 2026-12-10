@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1-terassa pergola 3D</title>
+<style>
+/* VOICE: aniq, mijoz va usta uchun. IDEA: maket stoli — terassa qo'lda aylantiriladi.
+   PICTURE: butun ekran 3D. COLOUR: RAL 7016 kulrang + RAL 1013 krem + oltin aksent. TYPE: tizim shrifti, qalin. LAYOUT: tepada sarlavha, pastda boshqaruv */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;background:#cfd8e0}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.top{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:10px;align-items:flex-start;pointer-events:none;flex-wrap:wrap}
+.badge{background:rgba(26,26,26,.88);color:#f5f0e8;padding:10px 14px;border-radius:14px}
+.badge b{display:block;font-size:16px;font-weight:800}.badge span{font-size:12.5px;opacity:.85}
+.bar{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;width:max-content;max-width:calc(100% - 16px);background:rgba(26,26,26,.88);padding:8px;border-radius:16px}
+button{font:700 13.5px system-ui,sans-serif;min-height:44px;padding:0 14px;border-radius:11px;border:1px solid #444;background:#2a2a2a;color:#f5f0e8;cursor:pointer}
+button:focus-visible{outline:2px solid #c9a96e;outline-offset:2px}
+button.on,button.gold{background:#c9a96e;color:#1a1a1a;border-color:#c9a96e}
+.sep{width:1px;background:#555;margin:4px 2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;font-weight:700;color:#333}
+@media(max-width:600px){.badge b{font-size:14px}button{padding:0 10px;font-size:12.5px}.sep{display:none}}
+</style></head><body>
+<div id="load">3D yuklanmoqda…</div>
+<canvas id="c"></canvas>
+<div class="top"><div class="badge"><b>Tentart · 1-terassa</b><span>Matoli pergola · 6,65 × 5,55 m</span></div></div>
+<div class="bar">
+<button id="all" class="gold">Ochish</button>
+<span class="sep"></span>
+<button data-v="old" class="on">Old</button><button data-v="tep">Tepadan</button><button data-v="ich">Ichkari</button><button data-v="orq">Yondan</button>
+<span class="sep"></span>
+<button id="tun">Kecha · LED</button>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const cv=document.getElementById('c');
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene();
+function sky(top,bot){const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d');const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,top);gr.addColorStop(1,bot);g.fillStyle=gr;g.fillRect(0,0,2,256);return new THREE.CanvasTexture(c)}
+const SKYD=sky('#7fa9cf','#e8eef2'),SKYN=sky('#0b1328','#2a3550');S.background=SKYD;
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a7a66,.75);S.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,.85);sun.position.set(9,14,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12,near:1,far:60});sun.target.position.set(3.3,0,2.8);S.add(sun,sun.target);
+const M=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o));
+const RAL7016=M(0x383e42,{metalness:.5,roughness:.4}),RAL1013=M(0xe3dcc8,{roughness:.7}),FAB=new THREE.MeshStandardMaterial({color:0xe9e1cc,roughness:.85,side:THREE.DoubleSide});
+const LEDM=new THREE.MeshStandardMaterial({color:0xfff2b0,emissive:0x000000});
+function box(w,h,d,m,x,y,z,p=S){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;p.add(o);return o}
+// ===== 1-TERASSA: eni 6.65 (x), oldga 5.55 (z), devor z=0, orqa 3.30, old ~2.90
+const W=6.65,D=5.55,HB=3.30,HF=2.90;const roof=z=>HB+(HF-HB)*z/D;
+const tc=document.createElement('canvas');tc.width=tc.height=256;const tg=tc.getContext('2d');
+for(let i=0;i<8;i++)for(let j=0;j<8;j++){tg.fillStyle=(i+j)%2?'#c9b79a':'#e9dcc4';tg.fillRect(i*32,j*32,32,32)}
+const tt=new THREE.CanvasTexture(tc);tt.wrapS=tt.wrapT=THREE.RepeatWrapping;tt.repeat.set(4,4);
+const fl=new THREE.Mesh(new THREE.BoxGeometry(W+1.2,.2,D+1.0),[M(0xd8cdb8),M(0xd8cdb8),M(0xffffff,{map:tt}),M(0xd8cdb8),M(0xd8cdb8),M(0xd8cdb8)]);
+fl.position.set(W/2,-.1,D/2+.3);fl.receiveShadow=true;S.add(fl);
+box(40,.05,40,M(0x9fb08a),W/2,-.25,D/2);
+// uy devori
+const wall=M(0xe3d3b6,{roughness:.95}),win=M(0x2b2014,{metalness:.2,roughness:.3}),fr=M(0x8a6a4a);
+box(W+2.4,5.2,.35,wall,W/2,2.6,-.18);box(W+2.6,.2,.6,M(0xcbb994),W/2,5.25,-.2);
+for(const x of [1.6,5.0]){box(1.4,1.8,.05,win,x,1.3,.02);box(1.5,.08,.1,fr,x,2.25,.04);box(1.5,.08,.1,fr,x,.35,.04)}
+box(1.1,2.3,.05,M(0x5a3a22),3.3,1.15,.02);
+// metall ishi (devorga mahkamlash to'sini)
+const MET=M(0x8a3a2a,{metalness:.5,roughness:.4});box(2.0,.2,.18,MET,3.3,HB-.25,.09);
+// ===== PERGOLA (matoli)
+const g=new THREE.Group();S.add(g);
+for(const x of [0,W]){const L=Math.hypot(D,HB-HF);const r=box(.071,.15,L,RAL7016,x,(HB+HF)/2-.075,D/2,g);r.rotation.x=Math.atan2(HB-HF,D)}
+box(W+.08,.16,.16,RAL7016,W/2,HF-.08,D,g);           // old tarnov
+box(W+.08,.16,.14,RAL7016,W/2,HB-.08,.07,g);          // orqa devor to'sini
+for(const x of [.05,W-.05]) box(.1,HF-.16,.1,RAL7016,x,(HF-.16)/2,D-.05,g); // 2 ustun
+// slif: old chap ustun yonida quvur
+box(.06,HF-.2,.06,M(0x2a7ab0,{metalness:.3}),-.07,(HF-.2)/2,D-.12,g);
+box(W-.1,.12,.12,RAL7016,W/2,roof(.15)-.18,.15,g);    // motor qutisi
+const Z0=.32,N=11,bars=[],fabs=[],leds=[];
+for(let i=0;i<=N;i++){const b=box(W-.08,.06,.06,RAL1013,W/2,0,0,g);bars.push(b);const l=box(W-.12,.012,.02,LEDM,W/2,0,0,g);l.castShadow=false;b.userData.led=l}
+const fg=new THREE.PlaneGeometry(W-.1,1);for(let i=0;i<N;i++){const a=new THREE.Mesh(fg,FAB),b=new THREE.Mesh(fg,FAB);a.castShadow=b.castShadow=true;g.add(a,b);fabs.push([a,b])}
+const A={open:0,target:0};
+A.set=function(o){const stack=.075,zs=[];for(let i=0;i<=N;i++){const zc=Z0+i*(D-Z0)/N,zo=Z0+i*stack;zs.push(zo+(zc-zo)*(1-o))}
+ for(let i=0;i<=N;i++){const z=zs[i],y=roof(z)-.02;bars[i].position.set(W/2,y,z);bars[i].userData.led.position.set(W/2,y-.035,z)}
+ for(let i=0;i<N;i++){const za=zs[i],zb=zs[i+1],ya=roof(za)-.03,yb=roof(zb)-.03;const d=Math.hypot(zb-za,ya-yb);const half=(D-Z0)/N/2*1.02;
+  const sag=Math.sqrt(Math.max(0,half*half-(d/2)*(d/2)));const zm=(za+zb)/2,ym=(ya+yb)/2-sag;const [a,b]=fabs[i];
+  const seg=(m,z1,y1,z2,y2)=>{const l=Math.max(.001,Math.hypot(z2-z1,y2-y1));m.scale.set(1,l,1);m.position.set(W/2,(y1+y2)/2,(z1+z2)/2);m.rotation.set(-Math.PI/2+Math.atan2(y1-y2,z2-z1),0,0)};
+  seg(a,za,ya,zm,ym);seg(b,zm,ym,zb,yb)}};
+A.set(0);const B={open:0,target:0,set(){}};
+// mebel
+const rattan=M(0xeee6d2,{roughness:.9});box(1.8,.08,.9,rattan,3.3,.45,2.8);for(const dx of [-.8,.8])for(const dz of [-.38,.38])box(.06,.45,.06,rattan,3.3+dx,.22,2.8+dz);
+for(const dx of [-1.6,1.6]){box(.6,.45,.6,rattan,3.3+dx,.22,2.8)}
+// kamera
+const cam=new THREE.PerspectiveCamera(42,1,.1,200);
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.maxPolarAngle=Math.PI/2-.02;ctl.minDistance=2;ctl.maxDistance=40;
+const VIEWS={old:[[9.5,4.2,13],[3.3,1.6,2.8]],tep:[[3.3,15,6.5],[3.3,0,2.8]],ich:[[3.3,1.6,4.8],[3.3,2.8,.5]],orq:[[-6,3.2,4.5],[3.3,1.8,2.8]]};
+let fly=null;function go(k,inst){const [p,t]=VIEWS[k];if(inst){cam.position.set(...p);ctl.target.set(...t);return}fly={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...p),t1:new THREE.Vector3(...t),s:performance.now()}}
+go('old',true);
+document.querySelectorAll('[data-v]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-v]').forEach(x=>x.classList.remove('on'));b.classList.add('on');go(b.dataset.v)}));
+const all=document.getElementById('all');function txt(){all.textContent=A.target?'Yopish':'Ochish'}all.onclick=()=>{A.target=1-A.target;txt()};
+let night=false;document.getElementById('tun').onclick=e=>{night=!night;e.target.classList.toggle('on',night);e.target.textContent=night?'Kunduz':'Kecha · LED';
+ S.background=night?SKYN:SKYD;sun.intensity=night?.05:.85;hemi.intensity=night?.15:.75;LEDM.emissive.setHex(night?0xffd86a:0);LEDM.emissiveIntensity=night?2.2:0;
+ if(night&&!S.userData.pl){S.userData.pl=[new THREE.PointLight(0xffd27a,0,9),new THREE.PointLight(0xffd27a,0,9)];S.userData.pl[0].position.set(1.8,2.6,2.8);S.userData.pl[1].position.set(4.8,2.6,2.8);S.userData.pl.forEach(l=>S.add(l))}
+ if(S.userData.pl)S.userData.pl.forEach(l=>l.intensity=night?1.6:0)};
+window.__set=a=>{A.open=A.target=a;A.set(a);txt()};
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?62:42;cam.updateProjectionMatrix()}
+addEventListener('resize',size);size();document.getElementById('load').remove();
+let last=performance.now();
+(function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+ for(const p of [A,B]) if(p.open!==p.target){p.open+=Math.sign(p.target-p.open)*dt/3;p.open=Math.max(0,Math.min(1,p.open));const e=p.open*p.open*(3-2*p.open);p.set(e)}
+ if(fly){const u=Math.min(1,(now-fly.s)/1200),e=u*u*(3-2*u);cam.position.lerpVectors(fly.p0,fly.p1,e);ctl.target.lerpVectors(fly.t0,fly.t1,e);if(u>=1)fly=null}
+ ctl.update();R.render(S,cam)})(last);
+window.__ready=true;
+}</script></body></html>
