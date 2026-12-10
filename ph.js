@@ -417,7 +417,9 @@
     const seg = (id, cur, opts) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const dl = (i, c) => i.deadline ? `<span class="${c.kech === 2 ? 'neg' : 'muted'}">⏱ ${esc(sanaF(i.deadline))}${c.muddat ? ' · ' + esc(c.muddat) : ''}</span>` : '<span class="muted">⏱ muddat yo\'q</span>';
     const hc = { Tugadi: 'b-tayyor', Jarayonda: 'b-olchov', Boshlanmagan: 'b-new' };
-    let h = `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
+    const lastX = PH.rows.filter((r) => r.manba === 'excel').reduce((m, r) => (String(r.sana) > m ? String(r.sana) : m), '');
+    let h = `<div class="t-sub" style="margin-bottom:10px">Ma'lumot Xushnud Excel'idan avtomatik olinadi${lastX ? ` · oxirgi yozuv: <b>${esc(sanaF(lastX))}</b>` : ''}. Excel'ni botga yuborish kifoya — pasportlar o'zi yangilanadi.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px">
       ${seg('ob-r', f.r, [['asosiy', 'Asosiy'], ['ozimiz', "O'zimiz"], ['proalyum', 'Proalyum'], ['', 'Hammasi']])}
       ${seg('ob-h', f.h, [['Jarayonda', 'Jarayonda'], ['Tugadi', 'Tugadi'], ['', 'Hammasi']])}
       <input class="fs" id="ob-q" placeholder="Qidirish: nom" value="${esc(f.q)}" style="min-height:40px;max-width:220px"></div>

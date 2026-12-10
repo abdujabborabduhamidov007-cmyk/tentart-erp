@@ -418,14 +418,17 @@ textarea.fi{resize:vertical;min-height:80px;}
         </div>
         <div class="sb-sec" id="sb-bux">
           <div class="sb-sec-t">Buxgalteriya</div>
+          <div class="ni" data-page="obyekt" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span>Obyekt pasporti</div>
+          <div class="ni ni-more" id="bux-more-t" role="button" tabindex="0" style="opacity:.6;font-size:12px" onclick="buxMore()"><span class="ni-ic"></span>Boshqa hisobotlar ▸</div>
+          <div id="bux-more" style="display:none">
           <div class="ni" data-page="tz" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16M4 10h16M4 15h10M4 20h7"/><circle cx="18" cy="18" r="3"/></svg></span>Zakazlar (BFB)</div>
-          <div class="ni" data-page="obyekt" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span>Obyektlar</div>
           <div class="ni" data-page="panel" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg></span>Boshqaruv paneli</div>
           <div class="ni" data-page="ph" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg></span>Pul harakati</div>
           <div class="ni" data-page="ishlar" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/></svg></span>Ishlar (foyda)</div>
           <div class="ni" data-page="ishhaqqi" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M17 8v6M14 11h6"/></svg></span>Ish haqqi</div>
           <div class="ni" data-page="tahlil" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Reja va tahlil</div>
           <div class="ni" data-page="qoldiq" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7h18v12H3z"/><path d="M16 13h2"/><path d="M5 7l11-3 1 3"/></svg></span>Qoldiq (hamyonlar)</div>
+          </div>
         </div>
         <div class="sb-sec" id="sb-biznes">
           <div class="sb-sec-t">Savdo va boshqaruv</div>
@@ -1611,7 +1614,7 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     this.classList.add('on');
     document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('on'));
     document.getElementById('page-'+p).classList.add('on');
-    const T={tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyektlar — kartalar',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'Kommersiya taklifi',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
+    const T={tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'Kommersiya taklifi',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
     document.getElementById('ptitle').textContent=T[p]||p;
     const AL={tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
     const ab=document.getElementById('tb-add-btn');
@@ -3294,6 +3297,16 @@ function printShartnoma(id){
   Ushbu shartnoma 2 nusxada tuzildi, har bir tomon uchun 1 tadan.
 </div>
 
+<script>
+/* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */
+function buxMore(open){
+  var b=document.getElementById('bux-more'),t=document.getElementById('bux-more-t'); if(!b) return;
+  var on = open===undefined ? b.style.display==='none' : open;
+  b.style.display=on?'':'none'; t.lastChild.textContent=on?'Boshqa hisobotlar ▾':'Boshqa hisobotlar ▸';
+  try{localStorage.setItem('buxMore',on?'1':'0')}catch(e){}
+}
+document.addEventListener('DOMContentLoaded',function(){ try{ if(localStorage.getItem('buxMore')==='1') buxMore(true); }catch(e){} });
+</script>
 </body>
 </html>`;
 
