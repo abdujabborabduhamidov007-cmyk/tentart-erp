@@ -501,11 +501,10 @@
     // Reja: oylik = XODIMLAR ro'yxati; qolgan doimiy (obed, benzin...) = o'rtacha; ustalar haqi = m² × USTA_KV
     const oylikR = XODIMLAR.reduce((a, x) => a + x[1], 0);
     const boshqa = N.avgCat.filter(([k]) => k !== 'oylik'), boshqaAvg = boshqa.reduce((a, [, v]) => a + v, 0);
-    const planFix = oylikR + boshqaAvg, netM2 = N.dM2 - USTA_KV;
+    const planFix = oylikR + boshqaAvg, netM2 = N.dM2; // ustalar haqi obyekt rasxodida ('oylik' obyekt nomi bilan) — qayta ayirilmaydi
     const boshqaOy = Object.entries(N.byM[oy] || {}).filter(([k]) => k !== 'oylik').reduce((a, [, v]) => a + v, 0);
     const isCur = oy === today().slice(0, 7), fixUse = oylikR + (isCur ? Math.max(boshqaOy, boshqaAvg) : boshqaOy);
-    const soldUsta = soldKv * USTA_KV;
-    const natija = soldD - soldUsta - fixUse, kerakKv = netM2 > 0 ? Math.ceil(planFix / netM2) : 0, foiz = kerakKv ? Math.min(100, Math.round((soldKv / kerakKv) * 100)) : 0;
+    const natija = soldD - fixUse, kerakKv = netM2 > 0 ? Math.ceil(planFix / netM2) : 0, foiz = kerakKv ? Math.min(100, Math.round((soldKv / kerakKv) * 100)) : 0;
     const used = new Set(all.flatMap((x) => x.c.bfb.kod));
     const free = (PH.bfb || []).filter((b) => b.kontragent === 'tentart' && b.vid !== 'Накладные' && !used.has(String(b.kod).toUpperCase()));
     const oylar = [...new Set([today().slice(0, 7), ...N.months, ...(PH.bfb || []).map((b) => String(b.sana).slice(0, 7))])].sort().reverse();
@@ -518,17 +517,14 @@
           ${XODIMLAR.map(([n, v, y]) => r(esc(n), esc(fUSD(v)), '', esc(y))).join('')}
           ${boshqa.filter(([, v]) => v > 0.5).map(([k, v]) => r(NOM[k] || k, esc(fUSD(v)), '', 'o\'rtacha')).join('')}
           ${r('<b>Jami oyiga</b>', esc(fUSD(planFix)), 'neg', `oylik ${esc(fUSD(oylikR))} + boshqa ${esc(fUSD(boshqaAvg))}`)}
-          <div class="t-sub" style="margin-top:6px">Ustalar bu yerda yo'q — ular har m² uchun $${USTA_KV} oladi (2-ustunda ayrilgan).</div></div>
+          <div class="t-sub" style="margin-top:6px">Ustalar bu yerda yo'q — ularning haqi har obyekt rasxodida turibdi.</div></div>
         <div><h4 style="margin-bottom:6px">2 · Reja: xarajatni qoplash</h4>
-          ${r('1 m² dan daromad', esc(fUSD(N.dM2)), '', `narx − BFB − rasxod · ${N.coded.length} obyekt, ${Math.round(N.sKv)} m²`)}
-          ${r('Ustalar haqi', '−' + esc(fUSD(USTA_KV)), 'neg', 'har m²')}
-          ${r('<b>1 m² dan sof qoladi</b>', esc(fUSD(netM2)), netM2 > 0 ? 'pos' : 'neg')}
+          ${r('<b>1 m² dan sof qoladi</b>', esc(fUSD(netM2)), netM2 > 0 ? 'pos' : 'neg', `narx − BFB − obyekt rasxodi (ustalar, taksi…) · ${N.coded.length} obyekt, ${Math.round(N.sKv)} m²`)}
           ${r('<b>Kerakli hajm oyiga</b>', kerakKv ? `${kerakKv} m²` : '—', '', kerakKv ? `${esc(fUSD(planFix))} ÷ ${esc(fUSD(netM2))}` : (N.coded.length ? '1 m² dan foyda qolmayapti' : 'BFB kodi bog\'langan obyekt kerak'))}
           ${r('Shu oy sotildi (BFB buyurtma)', `${Math.round(soldKv)} m²`, '', `${sold.length} obyekt`)}
           <div class="prog" style="margin:10px 0 4px"><div class="prog-f" style="width:${foiz}%"></div></div><div class="t-sub">${foiz}% reja bajarildi</div></div>
         <div><h4 style="margin-bottom:6px">3 · ${esc(oyNom(oy))}: foyda yoki zarar</h4>
-          ${r('Sotilgan obyektlar daromadi', esc(fUSD(soldD)), 'pos', 'narx − BFB tannarx − obyekt rasxodi')}
-          ${r('Ustalar haqi', '−' + esc(fUSD(soldUsta)), 'neg', `${Math.round(soldKv)} m² × $${USTA_KV}`)}
+          ${r('Sotilgan obyektlar daromadi', esc(fUSD(soldD)), 'pos', 'narx − BFB − obyekt rasxodi (ustalar bilan)')}
           ${r('Doimiy xarajat', '−' + esc(fUSD(fixUse)), 'neg', `oylik ${esc(fUSD(oylikR))} + boshqa${isCur && boshqaOy < boshqaAvg ? ' (oy tugamagan — o\'rtacha)' : ''}`)}
           <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px"><b>${natija >= 0 ? 'Foyda' : 'Zarar'}</b><b style="font-size:26px" class="${natija >= 0 ? 'pos' : 'neg'}">${esc(fUSD(natija))}</b></div></div>
       </div>
