@@ -412,6 +412,13 @@
   // Oylik doimiy xarajat turlari (Abdujabbor tanlovi, 2026-12-10): avans kirmaydi — u obyekt xarajati
   // Doimiy oylikdagi xodimlar (Abdujabbor, 2026-12-10). Ustalar bunga kirmaydi — ular m² ga qarab (USTA_KV) oladi.
   const XODIMLAR = [['Xushnud', 400, 'buxgalter'], ['Abdurahmon', 300, 'pergola'], ['Temur', 300, 'pergola'], ['Bilol', 300, 'pergola'], ['Abdulloh', 500, 'oyna']];
+  // Kassa narxi qoidasi (Abdujabbor, 2026-12-10): mijozga BFB tannarxi + $20/m² dan kam sotilmaydi; shu $20 ga barcha xarajat sig'ishi kerak.
+  const KASSA_M2 = 20;
+  function kassaTek(i, c) {
+    if (!c.bfb.kod.length || !n0(i.kv)) return null;
+    const kv = n0(i.kv), min = c.bfb.summa + KASSA_M2 * kv, sot = c.S || c.T;
+    return { min, ustiga: sot - min, ustigaM2: (sot - min) / kv, rasxM2: c.X / kv };
+  }
   const DOIMIY = ['oylik', 'obed', 'benzin', 'instrument', 'taksi zamirlar', 'firmaga', 'target'];
   function oylikNatija(all) {
     const ishKey = new Set(PH.ish.map((i) => key(i.nom)));
@@ -465,7 +472,7 @@
         <div class="ob-nums"><div><span>Jami summa</span><b>${esc(fUSD(c.S))}</b></div><div><span>Avans (to'langan)</span><b class="pos">${esc(fUSD(c.T))}</b></div>${c.ort > 0.5 ? `<div><span>Ortiqcha to'langan</span><b style="color:#B26A00">+${esc(fUSD(c.ort))}</b></div>` : `<div><span>Qarz (qoldiq)</span><b class="${c.qarzP > 0.5 ? 'neg' : ''}">${esc(fUSD(c.qarzP))}</b></div>`}</div>
         <div class="prog" style="margin:10px 0 8px"><div class="prog-f" style="width:${pr}%"></div></div>
         <div class="ob-foot" style="margin-bottom:6px"><span class="muted">BFB ${esc(fUSD(c.K))} · kassaga ${esc(fUSD(c.kIn))} · rasxod ${esc(fUSD(c.X))}</span><span>kassada <b class="${c.kq < 0 ? 'neg' : ''}">${esc(fUSD(c.kq))}</b></span></div>
-        <div class="ob-foot" style="margin-bottom:6px">${c.bfb.kod.length ? `<span class="muted">BFB tannarx ${esc(fUSD(c.bfb.summa))}</span><span>daromad <b class="${c.daromad < 0 ? 'neg' : 'pos'}">${esc(fUSD(c.daromad))}</b>${(c.S || c.T) ? ` <span class="muted">${Math.round((c.daromad / (c.S || c.T)) * 100)}%</span>` : ''}</span>` : '<span class="muted">BFB kodi kiritilmagan</span>'}</div>
+        <div class="ob-foot" style="margin-bottom:6px">${c.bfb.kod.length ? `<span class="muted">BFB ${esc(fUSD(c.bfb.summa))}${(() => { const k = kassaTek(i, c); return k ? ` · <span class="${k.ustiga < 0 ? 'neg' : ''}">${k.ustiga < 0 ? 'kassadan past ' : 'ustiga +'}${esc(fUSD(Math.abs(k.ustigaM2)))}/m²</span>` : ''; })()}</span><span>daromad <b class="${c.daromad < 0 ? 'neg' : 'pos'}">${esc(fUSD(c.daromad))}</b>${(c.S || c.T) ? ` <span class="muted">${Math.round((c.daromad / (c.S || c.T)) * 100)}%</span>` : ''}</span>` : '<span class="muted">BFB kodi kiritilmagan</span>'}</div>
         <div class="ob-foot">${dl(i, c)}</div></div>`;
     }).join('')}</div>` : '<div class="empty"><div class="empty-t">Obyekt topilmadi</div></div>';
     const o = PH.ob.open && list.find((x) => x.i.id === PH.ob.open);
@@ -478,6 +485,7 @@
           ${line('Shartnoma summasi', c.S)}${line('1 · Mijoz to\'ladi', c.T, 'pos')}${c.ort > 0.5 ? line('Ortiqcha to\'langan (kassadan qaytariladi)', c.ort) : line('Mijoz qarzi', c.qarzP, c.qarzP > 0.5 ? 'neg' : '')}
           ${line('2 · BFB Groupga (material)', c.K)}${line('3 · Katta kassaga prixod', c.kIn, 'pos')}${line('4 · Rasxodlar (shu kassadan)', c.X, 'neg')}
           ${line('5 · Kassa qoldig\'i', c.kq, c.kq < 0 ? 'neg' : '')}${usta ? line(`Ustalar haqi reja (${i.kv} m² × $${USTA_KV})`, usta) : ''}
+          ${(() => { const k = kassaTek(i, c); return k ? line(`Kassa narxi minimumi (BFB + $${KASSA_M2} × ${n0(i.kv)} m²)`, k.min) + line(`${k.ustiga < 0 ? '⚠️ Kassa narxidan past sotilgan' : 'Ustiga qo\'yilgan'} (${fUSD(k.ustigaM2)}/m²)`, k.ustiga, k.ustiga < 0 ? 'neg' : 'pos') + line(`Obyekt rasxodi 1 m² ga${k.rasxM2 > KASSA_M2 ? ' ⚠️ $' + KASSA_M2 + ' dan oshgan' : ''}`, k.rasxM2, k.rasxM2 > KASSA_M2 ? 'neg' : '') : ''; })()}
           ${c.bfb.kod.length ? line('BFB tannarxi', c.bfb.summa, 'neg') + line(`<b>Sof daromad</b> (narx − BFB − rasxod)${n0(i.kv) ? ' · ' + fUSD(c.daromad / n0(i.kv)) + '/m²' : ''}`, c.daromad, c.daromad < 0 ? 'neg' : 'pos') : ''}
         </div>
         <div style="margin-top:12px;padding:12px;background:#FBF7EF;border:1px solid #ECE4D4">
