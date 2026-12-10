@@ -410,6 +410,8 @@
       sana: rows.reduce((m, b) => (!m || String(b.sana) < m ? String(b.sana) : m), '') };
   }
   // Oylik doimiy xarajat turlari (Abdujabbor tanlovi, 2026-12-10): avans kirmaydi — u obyekt xarajati
+  // Doimiy oylikdagi xodimlar (Abdujabbor, 2026-12-10). Ustalar bunga kirmaydi — ular m² ga qarab (USTA_KV) oladi.
+  const XODIMLAR = [['Xushnud', 400, 'buxgalter'], ['Abdurahmon', 300, 'pergola'], ['Temur', 300, 'pergola'], ['Bilol', 300, 'pergola'], ['Abdulloh', 500, 'oyna']];
   const DOIMIY = ['oylik', 'obed', 'benzin', 'instrument', 'taksi zamirlar', 'firmaga', 'target'];
   function oylikNatija(all) {
     const ishKey = new Set(PH.ish.map((i) => key(i.nom)));
@@ -496,8 +498,14 @@
     const N = oylikNatija(all), oy = PH.ob.oy;
     const sold = all.filter((x) => x.c.bfb.kod.length && String(x.c.bfb.sana).startsWith(oy));
     const soldKv = sold.reduce((a, x) => a + n0(x.i.kv), 0), soldD = sold.reduce((a, x) => a + n0(x.c.daromad), 0);
-    const fixOy = N.tot(oy), fixUse = oy === today().slice(0, 7) ? Math.max(fixOy, N.avg) : fixOy;
-    const natija = soldD - fixUse, kerakKv = N.dM2 > 0 ? Math.ceil(N.avg / N.dM2) : 0, foiz = kerakKv ? Math.min(100, Math.round((soldKv / kerakKv) * 100)) : 0;
+    // Reja: oylik = XODIMLAR ro'yxati; qolgan doimiy (obed, benzin...) = o'rtacha; ustalar haqi = m² × USTA_KV
+    const oylikR = XODIMLAR.reduce((a, x) => a + x[1], 0);
+    const boshqa = N.avgCat.filter(([k]) => k !== 'oylik'), boshqaAvg = boshqa.reduce((a, [, v]) => a + v, 0);
+    const planFix = oylikR + boshqaAvg, netM2 = N.dM2 - USTA_KV;
+    const boshqaOy = Object.entries(N.byM[oy] || {}).filter(([k]) => k !== 'oylik').reduce((a, [, v]) => a + v, 0);
+    const isCur = oy === today().slice(0, 7), fixUse = oylikR + (isCur ? Math.max(boshqaOy, boshqaAvg) : boshqaOy);
+    const soldUsta = soldKv * USTA_KV;
+    const natija = soldD - soldUsta - fixUse, kerakKv = netM2 > 0 ? Math.ceil(planFix / netM2) : 0, foiz = kerakKv ? Math.min(100, Math.round((soldKv / kerakKv) * 100)) : 0;
     const used = new Set(all.flatMap((x) => x.c.bfb.kod));
     const free = (PH.bfb || []).filter((b) => b.kontragent === 'tentart' && b.vid !== 'Накладные' && !used.has(String(b.kod).toUpperCase()));
     const oylar = [...new Set([today().slice(0, 7), ...N.months, ...(PH.bfb || []).map((b) => String(b.sana).slice(0, 7))])].sort().reverse();
@@ -507,17 +515,21 @@
       <select class="fs" id="ob-oy" style="min-height:36px;max-width:180px">${oylar.map((m) => `<option value="${m}" ${m === oy ? 'selected' : ''}>${esc(oyNom(m))}</option>`).join('')}</select></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px">
         <div><h4 style="margin-bottom:6px">1 · Oylik doimiy xarajat</h4>
-          ${N.avgCat.filter(([, v]) => v > 0.5).map(([k, v]) => r(NOM[k] || k, esc(fUSD(v)))).join('')}
-          ${r('<b>O\'rtacha oyiga</b>', esc(fUSD(N.avg)), 'neg', `${N.full.length} oy bo'yicha`)}
-          ${r('Shu oy (haqiqiy)', esc(fUSD(fixOy)), '')}</div>
+          ${XODIMLAR.map(([n, v, y]) => r(esc(n), esc(fUSD(v)), '', esc(y))).join('')}
+          ${boshqa.filter(([, v]) => v > 0.5).map(([k, v]) => r(NOM[k] || k, esc(fUSD(v)), '', 'o\'rtacha')).join('')}
+          ${r('<b>Jami oyiga</b>', esc(fUSD(planFix)), 'neg', `oylik ${esc(fUSD(oylikR))} + boshqa ${esc(fUSD(boshqaAvg))}`)}
+          <div class="t-sub" style="margin-top:6px">Ustalar bu yerda yo'q — ular har m² uchun $${USTA_KV} oladi (2-ustunda ayrilgan).</div></div>
         <div><h4 style="margin-bottom:6px">2 · Reja: xarajatni qoplash</h4>
-          ${r('1 m² dan sof daromad', esc(fUSD(N.dM2)), 'pos', `${N.coded.length} obyekt, ${Math.round(N.sKv)} m² bo'yicha`)}
-          ${r('<b>Kerakli hajm oyiga</b>', kerakKv ? `${kerakKv} m²` : '—', '', kerakKv ? `${esc(fUSD(N.avg))} ÷ ${esc(fUSD(N.dM2))}` : 'BFB kodi bog\'langan obyekt kerak')}
+          ${r('1 m² dan daromad', esc(fUSD(N.dM2)), '', `narx − BFB − rasxod · ${N.coded.length} obyekt, ${Math.round(N.sKv)} m²`)}
+          ${r('Ustalar haqi', '−' + esc(fUSD(USTA_KV)), 'neg', 'har m²')}
+          ${r('<b>1 m² dan sof qoladi</b>', esc(fUSD(netM2)), netM2 > 0 ? 'pos' : 'neg')}
+          ${r('<b>Kerakli hajm oyiga</b>', kerakKv ? `${kerakKv} m²` : '—', '', kerakKv ? `${esc(fUSD(planFix))} ÷ ${esc(fUSD(netM2))}` : (N.coded.length ? '1 m² dan foyda qolmayapti' : 'BFB kodi bog\'langan obyekt kerak'))}
           ${r('Shu oy sotildi (BFB buyurtma)', `${Math.round(soldKv)} m²`, '', `${sold.length} obyekt`)}
           <div class="prog" style="margin:10px 0 4px"><div class="prog-f" style="width:${foiz}%"></div></div><div class="t-sub">${foiz}% reja bajarildi</div></div>
         <div><h4 style="margin-bottom:6px">3 · ${esc(oyNom(oy))}: foyda yoki zarar</h4>
           ${r('Sotilgan obyektlar daromadi', esc(fUSD(soldD)), 'pos', 'narx − BFB tannarx − obyekt rasxodi')}
-          ${r('Doimiy xarajat', '−' + esc(fUSD(fixUse)), 'neg', oy === today().slice(0, 7) && fixOy < N.avg ? 'oy tugamagan — o\'rtacha olindi' : '')}
+          ${r('Ustalar haqi', '−' + esc(fUSD(soldUsta)), 'neg', `${Math.round(soldKv)} m² × $${USTA_KV}`)}
+          ${r('Doimiy xarajat', '−' + esc(fUSD(fixUse)), 'neg', `oylik ${esc(fUSD(oylikR))} + boshqa${isCur && boshqaOy < boshqaAvg ? ' (oy tugamagan — o\'rtacha)' : ''}`)}
           <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px"><b>${natija >= 0 ? 'Foyda' : 'Zarar'}</b><b style="font-size:26px" class="${natija >= 0 ? 'pos' : 'neg'}">${esc(fUSD(natija))}</b></div></div>
       </div>
       ${free.length ? `<div class="t-sub" style="margin-top:12px">Pasportga bog'lanmagan BFB buyurtmalari (obyekt kartasini ochib, kodini yozing): ${free.map((b) => `<b>${esc(b.kod)}</b> ${esc(fUSD(b.summa))}`).join(' · ')}</div>` : ''}
