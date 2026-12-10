@@ -50,6 +50,7 @@
       }
       const { data: ish } = await db.from('ishlar').select('*').order('id');
       PH.ish = (ish || []).filter((x) => !x.yashirin); PH.agg = null;
+      { const { data: bb } = await db.from('bfb_buyurtma').select('*').order('sana'); PH.bfb = bb || []; }
       const [d1, d2, d3, d4] = await Promise.all([db.from('ih_davr').select('*').order('id'), db.from('ih_ishchi').select('*').order('tartib').order('id'),
         db.from('ih_ish').select('*').order('tartib').order('id'), db.from('oylik_xodim').select('*').order('tartib').order('id')]);
       PH.ihD = d1.data || []; PH.ihW = d2.data || []; PH.ihJ = d3.data || []; PH.oyl = d4.data || [];
@@ -400,7 +401,29 @@
 
   // ---------- Obyektlar — kartalar ----------
   // Har bir zakaz = bitta karta. Shu nomdagi barcha prixod/rasxod kartaga tushadi (ERP "Ishlar" bilan bir xil hisob).
-  PH.ob = { r: 'asosiy', h: 'Jarayonda', q: '', open: null };
+  PH.ob = { r: 'asosiy', h: 'Jarayonda', q: '', open: null, oy: today().slice(0, 7) };
+  // BFB tannarxi: ishlar.bfb_kod (vergul bilan) → bfb_buyurtma.summa
+  const bfbKodlar = (i) => String(i.bfb_kod || '').split(/[,\s;]+/).map((x) => x.trim().toUpperCase()).filter(Boolean);
+  function bfbOf(i) {
+    const k = bfbKodlar(i), rows = (PH.bfb || []).filter((b) => k.includes(String(b.kod).toUpperCase()));
+    return { kod: k, rows, summa: rows.reduce((a, b) => a + n0(b.summa), 0), tolangan: rows.reduce((a, b) => a + n0(b.tolangan), 0),
+      sana: rows.reduce((m, b) => (!m || String(b.sana) < m ? String(b.sana) : m), '') };
+  }
+  // Oylik doimiy xarajat turlari (Abdujabbor tanlovi, 2026-12-10): avans kirmaydi — u obyekt xarajati
+  const DOIMIY = ['oylik', 'obed', 'benzin', 'instrument', 'taksi zamirlar', 'firmaga', 'target'];
+  function oylikNatija(all) {
+    const ishKey = new Set(PH.ish.map((i) => key(i.nom)));
+    const rows = PH.rows.filter((r) => (r.turi === 'rasxod' || r.turi === 'eski_rasxod') && DOIMIY.includes(key(r.vid)) && !ishKey.has(key(r.zakaz)) && n0(r.summa_usd) < 20000);
+    const byM = {}; rows.forEach((r) => { const m = String(r.sana).slice(0, 7); (byM[m] = byM[m] || {})[key(r.vid)] = (byM[m][key(r.vid)] || 0) + n0(r.summa_usd); });
+    const cur = today().slice(0, 7), full = Object.keys(byM).filter((m) => m < cur && m >= '2026-01').sort();
+    const tot = (m) => Object.values(byM[m] || {}).reduce((a, v) => a + v, 0);
+    const avg = full.length ? full.reduce((a, m) => a + tot(m), 0) / full.length : 0;
+    const avgCat = DOIMIY.map((k) => [k, full.length ? full.reduce((a, m) => a + n0((byM[m] || {})[k]), 0) / full.length : 0]);
+    const coded = all.filter((x) => x.c.bfb.kod.length && n0(x.i.kv) > 0 && (x.c.S || x.c.T) > 0);
+    const sD = coded.reduce((a, x) => a + x.c.daromad, 0), sKv = coded.reduce((a, x) => a + n0(x.i.kv), 0);
+    const dM2 = sKv ? sD / sKv : 0;
+    return { byM, tot, full, avg, avgCat, coded, dM2, sKv, months: Object.keys(byM).sort().reverse() };
+  }
   const USTA_KV = 10; // usta sostav: har m² uchun $10 (metall ish haqqi alohida kelishiladi)
   function renderObyekt() {
     if (!$('ob-body')) return;
@@ -412,7 +435,7 @@
     const sm = (k) => list.reduce((a, x) => a + n0(x.c[k]), 0);
     // Pul yo'li: mijoz to'lovi → BFB Groupga (material) → qolgani katta kassaga prixod → obyekt rasxodlari shu kassadan.
     // Mijoz shartnomadan ko'p to'lasa — "ortiqcha to'langan", qarz emas; u kassadan qaytariladi.
-    list.forEach((x) => { const c = x.c; c.qarzP = c.S > 0 ? Math.max(0, c.S - c.T) : 0; c.ort = c.S > 0 ? Math.max(0, c.T - c.S) : 0; c.kIn = c.T - c.K; c.kq = c.T - c.K - c.X - c.ort; });
+    list.forEach((x) => { const c = x.c; c.bfb = bfbOf(x.i); c.daromad = c.bfb.kod.length ? (c.S || c.T) - c.bfb.summa - c.X : null; c.qarzP = c.S > 0 ? Math.max(0, c.S - c.T) : 0; c.ort = c.S > 0 ? Math.max(0, c.T - c.S) : 0; c.kIn = c.T - c.K; c.kq = c.T - c.K - c.X - c.ort; });
     const T = sm('T'), X = sm('X'), S = sm('S'), K = sm('K'), Q = sm('qarzP'), O = sm('ort'), KQ = sm('kq');
     const seg = (id, cur, opts) => `<div class="seg" id="${id}">${opts.map(([v, l]) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const dl = (i, c) => i.deadline ? `<span class="${c.kech === 2 ? 'neg' : 'muted'}">⏱ ${esc(sanaF(i.deadline))}${c.muddat ? ' · ' + esc(c.muddat) : ''}</span>` : '<span class="muted">⏱ muddat yo\'q</span>';
@@ -431,6 +454,7 @@
       <div class="sc dark"><div class="sc-l">5 · Kassa qoldig'i</div><div class="sc-v">${esc(fUSD(KQ))}</div><div class="sc-s">kassaga prixod − rasxod${O ? ' − ortiqcha to\'lov' : ''}</div></div>
       <div class="sc"><div class="sc-l">Mijozlar qarzi</div><div class="sc-v">${esc(fUSD(Q))}</div><div class="sc-s">${O ? `ortiqcha to'langan: <b>${esc(fUSD(O))}</b> (qaytariladi)` : 'shartnoma − to\'langan'}</div></div>
     </section>`;
+    h += kalkulyator();
     h += list.length ? `<div class="ob-grid">${list.map(({ i, c }) => {
       const pr = c.S ? Math.min(100, Math.max(0, Math.round((c.T / c.S) * 100))) : 0;
       return `<div class="ob-card ${PH.ob.open === i.id ? 'on' : ''}" onclick="phObOpen(${i.id})" role="button" tabindex="0">
@@ -439,6 +463,7 @@
         <div class="ob-nums"><div><span>Jami summa</span><b>${esc(fUSD(c.S))}</b></div><div><span>Avans (to'langan)</span><b class="pos">${esc(fUSD(c.T))}</b></div>${c.ort > 0.5 ? `<div><span>Ortiqcha to'langan</span><b style="color:#B26A00">+${esc(fUSD(c.ort))}</b></div>` : `<div><span>Qarz (qoldiq)</span><b class="${c.qarzP > 0.5 ? 'neg' : ''}">${esc(fUSD(c.qarzP))}</b></div>`}</div>
         <div class="prog" style="margin:10px 0 8px"><div class="prog-f" style="width:${pr}%"></div></div>
         <div class="ob-foot" style="margin-bottom:6px"><span class="muted">BFB ${esc(fUSD(c.K))} · kassaga ${esc(fUSD(c.kIn))} · rasxod ${esc(fUSD(c.X))}</span><span>kassada <b class="${c.kq < 0 ? 'neg' : ''}">${esc(fUSD(c.kq))}</b></span></div>
+        <div class="ob-foot" style="margin-bottom:6px">${c.bfb.kod.length ? `<span class="muted">BFB tannarx ${esc(fUSD(c.bfb.summa))}</span><span>daromad <b class="${c.daromad < 0 ? 'neg' : 'pos'}">${esc(fUSD(c.daromad))}</b>${(c.S || c.T) ? ` <span class="muted">${Math.round((c.daromad / (c.S || c.T)) * 100)}%</span>` : ''}</span>` : '<span class="muted">BFB kodi kiritilmagan</span>'}</div>
         <div class="ob-foot">${dl(i, c)}</div></div>`;
     }).join('')}</div>` : '<div class="empty"><div class="empty-t">Obyekt topilmadi</div></div>';
     const o = PH.ob.open && list.find((x) => x.i.id === PH.ob.open);
@@ -451,12 +476,61 @@
           ${line('Shartnoma summasi', c.S)}${line('1 · Mijoz to\'ladi', c.T, 'pos')}${c.ort > 0.5 ? line('Ortiqcha to\'langan (kassadan qaytariladi)', c.ort) : line('Mijoz qarzi', c.qarzP, c.qarzP > 0.5 ? 'neg' : '')}
           ${line('2 · BFB Groupga (material)', c.K)}${line('3 · Katta kassaga prixod', c.kIn, 'pos')}${line('4 · Rasxodlar (shu kassadan)', c.X, 'neg')}
           ${line('5 · Kassa qoldig\'i', c.kq, c.kq < 0 ? 'neg' : '')}${usta ? line(`Ustalar haqi reja (${i.kv} m² × $${USTA_KV})`, usta) : ''}
+          ${c.bfb.kod.length ? line('BFB tannarxi', c.bfb.summa, 'neg') + line(`<b>Sof daromad</b> (narx − BFB − rasxod)${n0(i.kv) ? ' · ' + fUSD(c.daromad / n0(i.kv)) + '/m²' : ''}`, c.daromad, c.daromad < 0 ? 'neg' : 'pos') : ''}
+        </div>
+        <div style="margin-top:12px;padding:12px;background:#FBF7EF;border:1px solid #ECE4D4">
+          <label class="fl">BFB buyurtma kodi (bir nechta bo'lsa vergul bilan)</label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input class="fi" id="ob-bfb" list="ob-bfb-l" value="${esc(i.bfb_kod || '')}" placeholder="PRG-26072" style="max-width:320px">
+          <datalist id="ob-bfb-l">${(PH.bfb || []).map((b) => `<option value="${esc(b.kod)}">${esc(b.vid)} · ${esc(fUSD(b.summa))} · ${esc(sanaF(b.sana))}</option>`).join('')}</datalist>
+          <button class="btn btn-p btn-sm" onclick="phBfbSave(${i.id})">Saqlash</button></div>
+          ${c.bfb.rows.length ? `<div class="t-sub" style="margin-top:8px">${c.bfb.rows.map((b) => `${esc(b.kod)} (${esc(sanaF(b.sana))}): tannarx ${esc(fUSD(b.summa))} · BFB olgan ${esc(fUSD(b.tolangan))} · BFB qoldig'i ${esc(fUSD(n0(b.summa) - n0(b.tolangan)))}`).join('<br>')}</div>` : ''}
         </div>
         <div style="margin-top:6px">${ishDetail(i, c)}</div></div>`;
     }
     $('ob-body').innerHTML = h;
     if (o) { const d = $('ob-detail'); if (d && PH.ob.scroll) { PH.ob.scroll = false; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
   }
+  // Oylik natija va reja: doimiy xarajatni qoplash uchun necha m² kerak, bu oy foydadami-zarardami
+  function kalkulyator() {
+    const all = PH.ish.map((i) => { const c = calc(i); c.bfb = bfbOf(i); c.daromad = c.bfb.kod.length ? (c.S || c.T) - c.bfb.summa - c.X : null; return { i, c }; });
+    const N = oylikNatija(all), oy = PH.ob.oy;
+    const sold = all.filter((x) => x.c.bfb.kod.length && String(x.c.bfb.sana).startsWith(oy));
+    const soldKv = sold.reduce((a, x) => a + n0(x.i.kv), 0), soldD = sold.reduce((a, x) => a + n0(x.c.daromad), 0);
+    const fixOy = N.tot(oy), fixUse = oy === today().slice(0, 7) ? Math.max(fixOy, N.avg) : fixOy;
+    const natija = soldD - fixUse, kerakKv = N.dM2 > 0 ? Math.ceil(N.avg / N.dM2) : 0, foiz = kerakKv ? Math.min(100, Math.round((soldKv / kerakKv) * 100)) : 0;
+    const used = new Set(all.flatMap((x) => x.c.bfb.kod));
+    const free = (PH.bfb || []).filter((b) => b.kontragent === 'tentart' && b.vid !== 'Накладные' && !used.has(String(b.kod).toUpperCase()));
+    const oylar = [...new Set([today().slice(0, 7), ...N.months, ...(PH.bfb || []).map((b) => String(b.sana).slice(0, 7))])].sort().reverse();
+    const r = (l, v, cls, s2) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #ECE4D4;font-size:14px"><span>${l}${s2 ? ` <span class="t-sub">${s2}</span>` : ''}</span><b class="${cls || ''}">${v}</b></div>`;
+    const NOM = { oylik: 'Oylik (xodimlar)', obed: 'Obed', benzin: 'Benzin', instrument: 'Instrument', 'taksi zamirlar': 'Taksi (zamer)', firmaga: 'Firmaga', target: 'Target (reklama)' };
+    return `<div class="panel" style="margin-bottom:16px"><div class="panel-h"><h3>Oylik natija va reja</h3>
+      <select class="fs" id="ob-oy" style="min-height:36px;max-width:180px">${oylar.map((m) => `<option value="${m}" ${m === oy ? 'selected' : ''}>${esc(oyNom(m))}</option>`).join('')}</select></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px">
+        <div><h4 style="margin-bottom:6px">1 · Oylik doimiy xarajat</h4>
+          ${N.avgCat.filter(([, v]) => v > 0.5).map(([k, v]) => r(NOM[k] || k, esc(fUSD(v)))).join('')}
+          ${r('<b>O\'rtacha oyiga</b>', esc(fUSD(N.avg)), 'neg', `${N.full.length} oy bo'yicha`)}
+          ${r('Shu oy (haqiqiy)', esc(fUSD(fixOy)), '')}</div>
+        <div><h4 style="margin-bottom:6px">2 · Reja: xarajatni qoplash</h4>
+          ${r('1 m² dan sof daromad', esc(fUSD(N.dM2)), 'pos', `${N.coded.length} obyekt, ${Math.round(N.sKv)} m² bo'yicha`)}
+          ${r('<b>Kerakli hajm oyiga</b>', kerakKv ? `${kerakKv} m²` : '—', '', kerakKv ? `${esc(fUSD(N.avg))} ÷ ${esc(fUSD(N.dM2))}` : 'BFB kodi bog\'langan obyekt kerak')}
+          ${r('Shu oy sotildi (BFB buyurtma)', `${Math.round(soldKv)} m²`, '', `${sold.length} obyekt`)}
+          <div class="prog" style="margin:10px 0 4px"><div class="prog-f" style="width:${foiz}%"></div></div><div class="t-sub">${foiz}% reja bajarildi</div></div>
+        <div><h4 style="margin-bottom:6px">3 · ${esc(oyNom(oy))}: foyda yoki zarar</h4>
+          ${r('Sotilgan obyektlar daromadi', esc(fUSD(soldD)), 'pos', 'narx − BFB tannarx − obyekt rasxodi')}
+          ${r('Doimiy xarajat', '−' + esc(fUSD(fixUse)), 'neg', oy === today().slice(0, 7) && fixOy < N.avg ? 'oy tugamagan — o\'rtacha olindi' : '')}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;padding-top:10px"><b>${natija >= 0 ? 'Foyda' : 'Zarar'}</b><b style="font-size:26px" class="${natija >= 0 ? 'pos' : 'neg'}">${esc(fUSD(natija))}</b></div></div>
+      </div>
+      ${free.length ? `<div class="t-sub" style="margin-top:12px">Pasportga bog'lanmagan BFB buyurtmalari (obyekt kartasini ochib, kodini yozing): ${free.map((b) => `<b>${esc(b.kod)}</b> ${esc(fUSD(b.summa))}`).join(' · ')}</div>` : ''}
+      <div class="t-sub" style="margin-top:6px">BFB ma'lumoti: iyuldan beri (BFB hisobotlari). Obyekt rasxodi tugallanmagan obyektlarda hali to'liq emas — daromad keyin kamayishi mumkin.</div></div>`;
+  }
+  window.phBfbSave = async (id) => {
+    const i = PH.ish.find((x) => x.id === id); if (!i) return;
+    const v = String($('ob-bfb').value || '').toUpperCase().replace(/\s+/g, ' ').trim() || null;
+    const { error } = await db.from('ishlar').update({ bfb_kod: v }).eq('id', id);
+    if (error) { toast('⚠️', 'Saqlanmadi', error.message); return; }
+    i.bfb_kod = v; toast('✅', 'BFB kodi saqlandi', i.nom); renderObyekt();
+  };
+  document.addEventListener('change', (e) => { if (e.target.id === 'ob-oy') { PH.ob.oy = e.target.value; renderObyekt(); } });
   window.phObOpen = (id) => { PH.ob.open = PH.ob.open === id ? null : id; PH.ob.scroll = !!PH.ob.open; renderObyekt(); };
   document.addEventListener('click', (e) => {
     const r = e.target.closest('#ob-r button'); if (r) { PH.ob.r = r.dataset.v; PH.ob.open = null; renderObyekt(); return; }
