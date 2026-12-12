@@ -288,6 +288,21 @@ html.lenis,html.lenis body{height:auto}
 .k-sum span{font-weight:700}.k-sum b,.k-big{font:600 clamp(40px,4.4vw,56px)/1 var(--serif);color:var(--text)}
 .k-note{font-size:13px;line-height:1.5;color:var(--text-2);margin-top:8px}
 @media (max-width:900px){.kalk-g{grid-template-columns:1fr}.kalk-3d{min-height:340px}}
+.d3{background:var(--cream-2);color:var(--ink);padding-top:clamp(96px,10vw,170px);padding-bottom:clamp(96px,10vw,170px)}
+.d3-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px 48px}
+.d3-h p{max-width:46ch;color:var(--text-2,#4a463f)}
+.d3-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:clamp(40px,5vw,80px)}
+.d3-c{display:flex;flex-direction:column;background:var(--paper);color:var(--ink);text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.d3-c:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(26,26,26,.12)}
+.d3-c .ph{position:relative;aspect-ratio:4/3;overflow:hidden;background:#cfd8e0}
+.d3-c img{width:100%;height:100%;object-fit:cover;display:block}
+.d3-c .tag{position:absolute;left:14px;top:14px;background:var(--ink);color:var(--gold);font-weight:700;font-size:var(--s-small);letter-spacing:.18em;padding:7px 11px}
+.d3-c .tx{padding:20px 22px 24px;display:flex;flex-direction:column;gap:6px;flex:1}
+.d3-c b{font:600 var(--s-lead)/1.15 var(--serif)}
+.d3-c span{color:var(--text-2,#4a463f)}
+.d3-c .go{margin-top:auto;padding-top:14px;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-color:var(--gold)}
+.d3-f{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;margin-top:clamp(32px,4vw,56px)}
+@media (max-width:900px){.d3-g{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -298,6 +313,7 @@ html.lenis,html.lenis body{height:auto}
     <li><a href="#mahsulotlar">Mahsulotlar</a></li>
     <li><a href="#kalk">Narx hisoblash</a></li>
     <li><a href="#ishlarimiz">Ishlarimiz</a></li>
+    <li><a href="#loyiha3d">3D loyihalar</a></li>
     <li><a href="#zakazim">Zakazim qayerda?</a></li>
   </ul>
   <a href="tel:+998979200001" class="tel">+998 97 920-00-01</a>
@@ -414,6 +430,20 @@ html.lenis,html.lenis body{height:auto}
       <figure class="w wa rv"><div class="ph"><img src="/site/img/mirobod-tun-1.jpg" width="1050" height="1400" alt="Mirobod tumanidagi do'kon oldida LED chiroqli pergola va oltin ustunlar" loading="lazy"></div><figcaption><b>Mirobod, 66B</b><span>Pergola · LED · naqshli ustunlar</span></figcaption></figure>
       <figure class="w wb rv"><div class="ph"><img src="/site/img/hovli-qish.jpg" width="960" height="1280" alt="Xususiy uy hovlisidagi pergola, qishda" loading="lazy"></div><figcaption><b>Xususiy hovli</b><span>Pergola · qishda ham ishlaydi</span></figcaption></figure>
     </div>
+  </section>
+
+
+  <section id="loyiha3d" class="d3 pad" data-tone="light" aria-labelledby="d3-h">
+    <div class="d3-h">
+      <h2 id="d3-h" class="rv">Mijozlarimiz uchun 3D loyihalar</h2>
+      <p class="rv">Zamerdan keyin terassangizning 3D dizaynini tayyorlaymiz. Telefonda aylantirib ko'rasiz, matoni ochib-yopasiz, kechki LED yorug'ligini ko'rasiz — keyin qaror qilasiz. Quyida haqiqiy loyihalardan namunalar.</p>
+    </div>
+    <div class="d3-g">
+      <a class="d3-c rv" href="/3d/mehmonxona-terassa.html" target="_blank" rel="noopener"><div class="ph"><img src="/site/img/3d-mehmonxona.jpg" width="1200" height="900" alt="Mehmonxona tom terassasidagi 23,7 metrlik matoli pergolaning 3D modeli" loading="lazy"><i class="tag">3D</i></div><div class="tx"><b>Mehmonxona tom terassasi</b><span>Matoli pergola · 23,70 × 6,25 m · devorga va parapet ustiga</span><i class="go">3D'da aylantirib ko'rish</i></div></a>
+      <a class="d3-c rv" href="/3d/1-terassa-pergola.html" target="_blank" rel="noopener"><div class="ph"><img src="/site/img/3d-terassa-1.jpg" width="1200" height="900" alt="Uy terassasidagi matoli pergolaning 3D modeli" loading="lazy"><i class="tag">3D</i></div><div class="tx"><b>Uy terassasi</b><span>Matoli pergola · 6,65 × 5,55 m</span><i class="go">3D'da aylantirib ko'rish</i></div></a>
+      <a class="d3-c rv" href="/3d/terassa-pergola.html" target="_blank" rel="noopener"><div class="ph"><img src="/site/img/3d-terassa-ab.jpg" width="1200" height="900" alt="Uy atrofidagi ikki pergolaning 3D modeli" loading="lazy"><i class="tag">3D</i></div><div class="tx"><b>Uy atrofida ikki pergola</b><span>Pergola A va B · bitta loyihada</span><i class="go">3D'da aylantirib ko'rish</i></div></a>
+    </div>
+    <div class="d3-f rv"><a href="#zamer" class="btn dark">Zamerga yozilish</a><span class="small">Sizning terassangiz uchun ham shunday 3D tayyorlaymiz.</span></div>
   </section>
 
   <section id="jarayon" data-tone="light" class="flow pad" aria-labelledby="jar-h">
