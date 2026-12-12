@@ -20,13 +20,13 @@ button:focus-visible{outline:2px solid #C9A96E;outline-offset:2px}
 .sl{display:flex;align-items:center;gap:10px;background:rgba(26,26,26,.88);border-radius:14px;padding:8px 16px;color:#F5F0E8;font-size:14px}
 input[type=range]{accent-color:#C9A96E;width:150px}
 .lbl{position:fixed;transform:translate(-50%,-50%);background:#fff;color:#1A1A1A;border:2px solid #C9A96E;border-radius:10px;padding:3px 10px;font-weight:800;font-size:14px;pointer-events:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.15)}
-.hint{position:fixed;right:16px;top:150px;font-size:12px;color:#4a5560;background:rgba(255,255,255,.75);padding:6px 10px;border-radius:10px}
+.hint{position:fixed;right:16px;top:190px;font-size:12px;color:#4a5560;background:rgba(255,255,255,.75);padding:6px 10px;border-radius:10px}
 @media (max-width:700px){h1{font-size:17px}.spec{display:none}#ui{bottom:10px}button{padding:8px 10px;font-size:13px}.hint{display:none}input[type=range]{width:110px}}
 body.shot header,body.shot #ui,body.shot .hint{display:none}
 </style></head><body>
 <canvas id="c"></canvas>
 <header><div class="card"><div class="brand">TENTART</div><h1>Voco hotel · terassa pergolasi</h1><div class="sub">Matoli pergola · 23,70 × 6,25 m</div></div>
-<div class="card spec">Maydon: <b>148 m²</b><br>Modullar: <b>5 ta × 4,74 m</b><br>Rama: <b>RAL 7016</b> · Mato: <b>RAL 1013</b><br>Devorga mahkamlanadi · oyoqlari parapet ustida<br>Mato motor bilan ochiladi · LED yoritish</div></header>
+<div class="card spec">Maydon: <b>148 m²</b><br>Modullar: <b>4 ta × 5,92 m</b> · 3 relsli<br>O'rta rels mato ustida — pastdan ko'rinmaydi<br>Rama: <b>RAL 7016</b> · Mato: <b>RAL 1013</b><br>Devorga mahkamlanadi · oyoqlari parapet ustida<br>Mato motor bilan ochiladi · LED yoritish</div></header>
 <div id="ui">
  <div class="grp" role="group" aria-label="Ko'rinish"><button data-v="umumiy" class="on">Umumiy</button><button data-v="ichki">Ichkaridan</button><button data-v="tepa">Tepadan</button><button data-v="yon">Yondan</button></div>
  <div class="sl"><label for="op">Mato</label><span>yopiq</span><input id="op" type="range" min="0" max="100" value="0"><span>ochiq</span></div>
@@ -1131,7 +1131,7 @@ const CITY=M(0xc6cfd8,{roughness:1});
 for(let i=0;i<26;i++){const w=6+Math.random()*10,h=6+Math.random()*24;const b=box(w,h,6+Math.random()*8,CITY,-30+i*4.2+Math.random()*3,-18+h/2,40+Math.random()*40,false);b.receiveShadow=false}
 // ---- pergola ----
 const PG=new THREE.Group();S.add(PG);
-const NM=5,MW=L/NM,YR=4.45,YF=3.2,ZF=Dp+0.19,ZR=0.30,YP=1.16;
+const NM=4,MW=L/NM,YR=4.45,YF=3.2,ZF=Dp+0.19,ZR=0.30,YP=1.16;
 const slope=Math.atan2(YR-YF,ZF-ZR),LR=Math.hypot(YR-YF,ZF-ZR);
 function pbox(w,h,d,m,x,y,z,rx){const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);if(rx)b.rotation.x=rx;b.castShadow=true;b.receiveShadow=true;PG.add(b);return b}
 // rear wall profile under fascia
@@ -1141,6 +1141,8 @@ pbox(L+0.1,0.13,0.16,RAL7016,L/2,YF-0.06,ZF);
 for(let i=0;i<=NM;i++){const x=Math.min(Math.max(i*MW,0.05),L-0.05);const h=YF-0.12-YP;pbox(0.1,h,0.1,RAL7016,x,YP+h/2,ZF);pbox(0.2,0.012,0.2,RAL7016,x,YP+0.006,ZF);}
 // rails (71x150) along slope
 const rails=[];for(let i=0;i<=NM;i++){const x=Math.min(Math.max(i*MW,0.04),L-0.04);const r=pbox(0.071,0.15,LR,RAL7016,x,(YR+YF)/2+0.02,(ZR+ZF)/2,slope);rails.push(r)}
+// har modul o'rtasida yashirin rels: mato ustida, pastdan ko'rinmaydi
+for(let m=0;m<NM;m++){pbox(0.071,0.15,LR,RAL7016,(m+0.5)*MW,(YR+YF)/2+0.13,(ZR+ZF)/2,slope)}
 // fabric bays: transverse profiles + fabric segments
 const NB=Math.round(LR/0.5);const bays=[];
 for(let m=0;m<NM;m++){const x0=m*MW+0.05,x1=(m+1)*MW-0.05,w=x1-x0,cx=(x0+x1)/2;
@@ -1167,7 +1169,7 @@ function setFabric(o){ // o: 0 closed .. 1 open (bunched to rear)
     P.setZ(i,-(sag*(1-4*yy*yy)))}P.needsUpdate=true;g.computeVertexNormals()})})}
 // ---- dimensions ----
 const lbls=[];function lbl(t,p){const d=document.createElement('div');d.className='lbl';d.textContent=t;document.body.appendChild(d);lbls.push({d,p})}
-lbl('23,70 m',new THREE.Vector3(L/2,YF+0.55,ZF+0.2));lbl('6,25 m',new THREE.Vector3(-0.3,YR+0.4,Dp/2));lbl('parapet ustida ≈ 2,0 m',new THREE.Vector3(-0.25,(YP+YF)/2,ZF));lbl('4,74 m',new THREE.Vector3(MW*1.5,YF+0.25,ZF+0.2));
+lbl('23,70 m',new THREE.Vector3(L/2,YF+0.55,ZF+0.2));lbl('6,25 m',new THREE.Vector3(-0.3,YR+0.4,Dp/2));lbl('parapet ustida ≈ 2,0 m',new THREE.Vector3(-0.25,(YP+YF)/2,ZF));lbl('5,92 m',new THREE.Vector3(MW*1.5,YF+0.25,ZF+0.2));
 const dimG=new THREE.Group();S.add(dimG);{const m=new THREE.LineBasicMaterial({color:0xC9A96E});const ln=(a,b)=>dimG.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),m));
  ln(new THREE.Vector3(0,YF+0.35,ZF+0.2),new THREE.Vector3(L,YF+0.35,ZF+0.2));ln(new THREE.Vector3(-0.3,YR+0.2,ZR),new THREE.Vector3(-0.3,YF+0.2,ZF));ln(new THREE.Vector3(-0.25,YP,ZF),new THREE.Vector3(-0.25,YF,ZF))}
 let showDim=Q.get('dim')!=='0';
