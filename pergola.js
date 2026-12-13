@@ -139,7 +139,7 @@
 
   // BFB m² narx jadvali (Ishlab chiqarishsiz va montajsiz), $/m²; satr = chiqish, ustun = kenglik
   // Montajsiz ishlab chiqarish = +10 $, Ishlab chiqarish va montaj = +25 $ (jadval bo'yicha tekshirilgan)
-  // Jadval Supabase'da: bfb_narx_jadval (id='pergola_6413'), RLS — faqat Owner va Menejer o'qiydi
+  // Jadval Supabase'da: bfb_narx_jadval (id='pergola_6413'), RLS — faqat Owner o'qiydi
   function m2Price(grid, Wm, Em, work = 'plain') {
     const fl = (v, arr) => { let r = arr[0]; for (const a of arr) if (v + 1e-9 >= a) r = a; return r; };
     const w = fl(Wm, grid.w), e = fl(Em, grid.e);
@@ -151,7 +151,7 @@
 })(this);
 
 /* ===== ERP: "Narxlar → Pergola kalk." bo'limi =====
- * Narx jadvali bazadan olinadi (RLS: Owner/Menejer). Boshqa rollar faqat bichim va aksessuarlarni ko'radi.
+ * Narx jadvali bazadan olinadi (RLS: faqat Owner). Boshqa rollar faqat bichim va aksessuarlarni ko'radi.
  */
 (function () {
   const PROFIL = ['6413', '5935', '37025', '5312', '5410', '37033', '37034', '6565', '6536', '37100', '5478', '5477', 'BLOCKOUT'];
@@ -184,7 +184,7 @@
       html = [['$' + f(m2), 'BFB, 1 m²'], [f(area) + ' m²', 'Maydon'], ['$' + f(bfb, 0), 'BFB tannarxi'], ['$' + f(total, 0), 'Mijozga narx'], [f(Math.round(total * rate / 1000) * 1000, 0), "so'mda"]]
         .map(([a, b]) => `<div class="pk-k"><b>${a}</b><span>${b}</span></div>`).join('');
     } else {
-      html = `<div class="pk-k"><b>${f(area)} m²</b><span>Maydon</span></div><div class="pk-k" style="grid-column:span 3"><span>Narx faqat Owner va Menejerga koʻrinadi</span></div>`;
+      html = `<div class="pk-k"><b>${f(area)} m²</b><span>Maydon</span></div><div class="pk-k" style="grid-column:span 3"><span>Narx faqat rahbarga (Owner) koʻrinadi</span></div>`;
     }
     $('pk-price').innerHTML = html;
     const w = [...r.warn]; if (W > 12000) w.push('12 m dan keng — 2 tizimga boʻling'); if (E > 8500) w.push('Chiqish 8,5 m dan katta — jadvaldan tashqari');
