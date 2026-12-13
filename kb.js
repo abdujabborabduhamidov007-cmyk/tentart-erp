@@ -151,7 +151,7 @@
     const s = (f) => rows.filter((r) => r.valyuta !== 'usd' && f(r)).reduce((a, r) => a + n0(r.summa), 0);
     const su = (f) => rows.filter((r) => r.valyuta === 'usd' && f(r)).reduce((a, r) => a + n0(r.summa), 0);
     const inn = (u) => s((r) => r.bolim === 'umumiy' && r.tur === 'kirim' && u(r));
-    const out = (u) => s((r) => r.tur === 'chiqim' && !(String(r.sana) >= '2026-12-13' ? (r.bolim === 'obyekt' && r.kategoriya === 'usta') : (r.bolim === 'ishga_oid' && r.kategoriya === 'oylik')) && u(r)); // 2026-12-13 dan obyektdagi usta puli — faqat hisob
+    const out = (u) => s((r) => r.tur === 'chiqim' && !(r.bolim === 'obyekt' && r.kategoriya === 'usta') && u(r)); // obyektdagi usta puli — faqat hisob (barcha yozuvlar)
     const kr = (r) => r.usul === 'karta', nq = (r) => r.usul !== 'karta', all = () => true;
     const usd = su((r) => r.bolim === 'umumiy' && r.tur === 'kirim') - su((r) => r.tur === 'chiqim');
     return { jami: inn(all) - out(all), naqd: inn(nq) - out(nq), karta: inn(kr) - out(kr), kirim: inn(all), chiqim: out(all), usd };
