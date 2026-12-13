@@ -415,7 +415,9 @@ function buildOy(){
 const inPer=r=>S.oy==='all'||mk(r.sana)===S.oy;
 // Abdujabbor (2026-12-13): obyektlarda yozilgan "Usta puli" — faqat hisob (obyekt tannarxida ko'rinadi),
 // kassadan AYRILMAYDI. Ustaga pul "Ishga oid → Usta oyligi" orqali beriladi va o'sha kassadan ayriladi.
-const hisobOnly=r=>r.bolim==='obyekt'&&r.kategoriya==='usta';
+// Yangi qoida 2026-12-13 dan; undan oldingi yozuvlarda eski qoida (Ishga oid → Usta oyligi faqat hisob edi) — eski qoldiq buzilmasin
+const YANGI_QOIDA='2026-12-13';
+const hisobOnly=r=>String(r.sana)>=YANGI_QOIDA?(r.bolim==='obyekt'&&r.kategoriya==='usta'):(r.bolim==='ishga_oid'&&r.kategoriya==='oylik');
 const sum=a=>a.reduce((s,r)=>s+(isUsd(r)?0:r.summa),0);
 const sumU=a=>a.reduce((s,r)=>s+(!isUsd(r)?0:r.summa),0);
 // so'm + dollar alohida ko'rsatiladi (konvertatsiyasiz)
