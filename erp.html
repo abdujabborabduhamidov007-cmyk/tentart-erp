@@ -780,6 +780,7 @@ textarea.fi{resize:vertical;min-height:80px;}
             <div class="tab" onclick="narxTab('kasset',this)">Kassетli markiza</div>
             <div class="tab" onclick="narxTab('rolling',this)">Rolling roof</div>
             <div class="tab" onclick="narxTab('tavan',this)">Tavan parda</div>
+            <div class="tab" onclick="narxTab('pkalk',this)">Pergola kalk.</div>
           </div>
 
           <!-- Pergola -->
@@ -844,6 +845,8 @@ textarea.fi{resize:vertical;min-height:80px;}
           </div>
 
           <!-- Tavan parda -->
+          <div id="narx-pkalk" style="display:none"></div>
+
           <div id="narx-tavan" style="display:none">
             <div class="tw" style="overflow-x:auto"><div class="th-bar"><div class="th-title">Tavan parda narxlari (so'm)</div></div><div id="tbl-tavan"></div></div>
           </div>
@@ -2330,9 +2333,10 @@ function narxTab(name, el) {
   curNarxTab = name;
   document.querySelectorAll('#narx-tabs .tab').forEach(t => t.classList.remove('on'));
   el.classList.add('on');
-  ['pergola','giyotin','markiza','vintent','zip','kasset','rolling','tavan'].forEach(k => {
+  ['pergola','giyotin','markiza','vintent','zip','kasset','rolling','tavan','pkalk'].forEach(k => {
     document.getElementById('narx-'+k).style.display = k === name ? '' : 'none';
   });
+  if(name === 'pkalk'){ if(window.pergolaKalkMount) pergolaKalkMount(); return; }
   if(name !== 'giyotin') renderNarxTable(name);
 }
 
@@ -3552,6 +3556,7 @@ function kpDownload(){
 <script src="kb.js"></script>
 <script src="ph.js"></script>
 <script src="tz.js"></script>
+<script src="pergola.js"></script>
 <script>
 /* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */
 function buxMore(open){
