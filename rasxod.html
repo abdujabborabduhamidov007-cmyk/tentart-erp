@@ -413,10 +413,11 @@ function buildOy(){
   $('oy').value=S.oy;
 }
 const inPer=r=>S.oy==='all'||mk(r.sana)===S.oy;
-// "Oylik (hisob)" — faqat hisob: pul obyektlarda "Usta puli" bo'lib allaqachon berilgan, kassadan ikkinchi marta chiqmaydi
-const hisobOnly=r=>r.bolim==='ishga_oid'&&r.kategoriya==='oylik';
-const sum=a=>a.reduce((s,r)=>s+(hisobOnly(r)||isUsd(r)?0:r.summa),0);
-const sumU=a=>a.reduce((s,r)=>s+(hisobOnly(r)||!isUsd(r)?0:r.summa),0);
+// Abdujabbor (2026-12-13): obyektlarda yozilgan "Usta puli" — faqat hisob (obyekt tannarxida ko'rinadi),
+// kassadan AYRILMAYDI. Ustaga pul "Ishga oid → Usta oyligi" orqali beriladi va o'sha kassadan ayriladi.
+const hisobOnly=r=>r.bolim==='obyekt'&&r.kategoriya==='usta';
+const sum=a=>a.reduce((s,r)=>s+(isUsd(r)?0:r.summa),0);
+const sumU=a=>a.reduce((s,r)=>s+(!isUsd(r)?0:r.summa),0);
 // so'm + dollar alohida ko'rsatiladi (konvertatsiyasiz)
 const T=(a,sg='')=>{const x=sum(a),u=sumU(a);return (x||!u?sg+fmt(x):'')+(u?`${x?' · ':''}<span class="usdv">${sg}${fU(u)}</span>`:'');};
 const sumAll=a=>a.reduce((s,r)=>s+(isUsd(r)?0:r.summa),0);
@@ -563,7 +564,7 @@ function render(){
   // umumiy
   const U=S.Y.filter(r=>!isUsd(r));
   const gIn=sum(U.filter(r=>r.bolim==='umumiy'&&r.tur==='kirim'));
-  const out=sum(U.filter(r=>r.tur==='chiqim'));
+  const out=sum(U.filter(r=>r.tur==='chiqim'&&!hisobOnly(r)));
   const bal=gIn-out,ub=wallet(S.Y,'usd');
   $('g-usd').textContent=fU(ub);$('g-usd').classList.toggle('neg',ub<0);
   const UU=S.Y.filter(isUsd);$('g-uin').textContent=fU(sumU(UU.filter(r=>r.bolim==='umumiy'&&r.tur==='kirim')));$('g-uout').textContent=fU(sumU(UU.filter(r=>r.tur==='chiqim')));
@@ -650,16 +651,16 @@ function rIsh(){
   const tot=sum(rs);
   const ust=S.Y.filter(r=>r.bolim==='obyekt'&&r.kategoriya==='usta'&&r.tur==='chiqim'&&inPer(r));
   const rowsW=S.I.map(w=>{const a=rs.filter(r=>r.ishchi_id===w.id);const g=k=>sum(a.filter(r=>r.kategoriya===k));
-    const oy=sumAll(a.filter(hisobOnly)),us=sum(ust.filter(r=>r.ishchi_id===w.id));
+    const oy=sumAll(a.filter(r=>r.kategoriya==='oylik')),us=sum(ust.filter(r=>r.ishchi_id===w.id));
     return {w,av:g('avans'),xo:g('xodim_oylik'),tk:g('taksi'),ab:g('abed'),j:sum(a),ju:sumU(a),oy,us};}).filter(x=>x.j>0||x.ju>0||x.oy>0||x.us>0);
   const t=k=>sum(rowsW.map(x=>({summa:x[k]})));
-  return `<div class="card"><div class="ct"><span>Ishga oid</span><span class="sp"></span><span class="num" style="font-size:20px">${T(rs)}</span></div><div class="cs">${S.oy==='all'?'Hamma vaqt':oyNom(S.oy)} · avans, xodim oyligi, taksi, abed va komissiyalar (usta oyligi — hisob, kassaga qo'shilmaydi)</div>${bars(rs,'ishga_oid')}</div>
+  return `<div class="card"><div class="ct"><span>Ishga oid</span><span class="sp"></span><span class="num" style="font-size:20px">${T(rs)}</span></div><div class="cs">${S.oy==='all'?'Hamma vaqt':oyNom(S.oy)} · avans, usta va xodim oyligi, taksi, abed va komissiyalar — hammasi kassadan ayriladi</div>${bars(rs,'ishga_oid')}</div>
   <div class="card wr"><div class="ct">Pul berish</div>
     <div class="pills mt">${C.ishga_oid.map(c=>`<button class="pill ${S.ishKat===c.id?'on':''}" data-k="${c.id}">${esc(c.l)}</button>`).join('')}</div>
-    <div id="ik-oy" class="auto mt ${S.ishKat==='oylik'?'':'hide'}" style="line-height:1.5"><b>Usta oyligi — faqat hisob.</b> Obyektlarda ishlaydigan ustalar (pergola sostavi) puli har obyektda "Usta puli" bo'lib beriladi va o'sha obyekt tannarxiga tushadi. Bu yerga oy oxirida ustaning umumiy oyligini yozing — kassadan qayta ayrilmaydi, faqat "obyektlardan berilgan" bilan solishtiriladi.</div>
+    <div id="ik-oy" class="auto mt ${S.ishKat==='oylik'?'':'hide'}" style="line-height:1.5"><b>Usta oyligi — kassadan ayriladi.</b> Ustaga berilgan pulni shu yerda yozing. Obyektlarda yozilgan "Usta puli" esa faqat hisob — obyekt tannarxida ko'rinadi, kassadan ayrilmaydi. Pastdagi jadvalda ikkalasi solishtiriladi.</div>
     <div id="ik-xo" class="auto mt ${S.ishKat==='xodim_oylik'?'':'hide'}" style="line-height:1.5"><b>Xodim oyligi — haqiqiy pul.</b> Belgilangan oylikka ishlaydigan xodimlar (obyektga bog'lanmagan: buxgalter, sotuvchi, haydovchi, sex xodimi va h.k.). Kassadan ayriladi va umumiy xarajatga (Oylik) tushadi, hech qaysi obyekt tannarxiga qo'shilmaydi.</div>
     <div id="ik-f" class="mt">${chiqimForm('ishga_oid','ixtiyoriy izoh')}</div></div>
-  ${rowsW.length?`<div class="card"><div class="ct">Ishchilar kesimida</div><div style="overflow-x:auto"><table class="tbl"><tr><th>Ishchi</th><th>Avans</th><th>Xodim oyligi</th><th>Taksi</th><th>Abed</th><th>Jami</th><th>Dollarda</th><th>Usta oyligi (hisob)</th><th>Obyektlardan usta puli</th><th>Farq</th></tr>${rowsW.map(x=>`<tr><td>${esc(x.w.ism)}</td><td>${fmt(x.av)}</td><td>${fmt(x.xo)}</td><td>${fmt(x.tk)}</td><td>${fmt(x.ab)}</td><td><b>${fmt(x.j)}</b></td><td>${x.ju?fU(x.ju):'—'}</td><td>${fmt(x.oy)}</td><td>${fmt(x.us)}</td><td style="font-weight:700;color:${x.oy-x.us>0?'#B5543C':'inherit'}">${x.oy?fmt(x.oy-x.us):'—'}</td></tr>`).join('')}<tr><td>Jami</td><td>${fmt(t('av'))}</td><td>${fmt(t('xo'))}</td><td>${fmt(t('tk'))}</td><td>${fmt(t('ab'))}</td><td>${fmt(t('j'))}</td><td>${fU(rowsW.reduce((a,x)=>a+x.ju,0))}</td><td>${fmt(t('oy'))}</td><td>${fmt(t('us'))}</td><td></td></tr></table></div><div class="cs mt">Farq = oylik − obyektlardan berilgan usta puli. Musbat bo'lsa, ustaga hali shuncha berilishi kerak.</div></div>`:''}
+  ${rowsW.length?`<div class="card"><div class="ct">Ishchilar kesimida</div><div style="overflow-x:auto"><table class="tbl"><tr><th>Ishchi</th><th>Avans</th><th>Xodim oyligi</th><th>Taksi</th><th>Abed</th><th>Jami</th><th>Dollarda</th><th>Usta oyligi</th><th>Obyektlarda usta puli (hisob)</th><th>Farq</th></tr>${rowsW.map(x=>`<tr><td>${esc(x.w.ism)}</td><td>${fmt(x.av)}</td><td>${fmt(x.xo)}</td><td>${fmt(x.tk)}</td><td>${fmt(x.ab)}</td><td><b>${fmt(x.j)}</b></td><td>${x.ju?fU(x.ju):'—'}</td><td>${fmt(x.oy)}</td><td>${fmt(x.us)}</td><td style="font-weight:700;color:${x.us-x.oy>0?'#B5543C':'inherit'}">${x.us||x.oy?fmt(x.us-x.oy):'—'}</td></tr>`).join('')}<tr><td>Jami</td><td>${fmt(t('av'))}</td><td>${fmt(t('xo'))}</td><td>${fmt(t('tk'))}</td><td>${fmt(t('ab'))}</td><td>${fmt(t('j'))}</td><td>${fU(rowsW.reduce((a,x)=>a+x.ju,0))}</td><td>${fmt(t('oy'))}</td><td>${fmt(t('us'))}</td><td></td></tr></table></div><div class="cs mt">Farq = obyektlarda yozilgan usta puli − berilgan usta oyligi. Musbat bo'lsa, ustaga hali shuncha berilishi kerak; manfiy bo'lsa — ortiqcha (oldindan) berilgan.</div></div>`:''}
   <div class="card"><div class="ct">Ishchilar ro'yxati</div><div class="cs">Abdulloh va Muhammad uchun umumiy. Ismni bosib guruhini o'zgartirish mumkin.</div>
     ${WT.map(([t,l])=>{const g=S.I.filter(w=>wTur(w)===t);return `<div class="lab mt">${l} · ${g.length}</div><div class="pills">${g.map(w=>`<span class="pill" onclick="wTurSheet(${w.id})" style="cursor:pointer">${esc(w.ism)}<button class="wr" style="margin-left:6px;color:var(--text3)" onclick="event.stopPropagation();delW(${w.id})" aria-label="O'chirish">×</button></span>`).join('')||'<span class="cs">—</span>'}</div>`;}).join('')}
     <div class="row mt wr"><input class="f" id="nw" placeholder="Ism"><select class="f" id="nwt" style="flex:0 0 auto;width:auto">${WT.map(([t,l])=>`<option value="${t}" ${t==='pergola'?'selected':''}>${l.split(' ')[0]}</option>`).join('')}</select><button class="btn" style="flex:0 0 auto" onclick="addW()">Qo'shish</button></div></div>
