@@ -347,6 +347,21 @@
   }
 
   // ---------- ZAMER VORONKASI ----------
+  // Zamerchi nazorati maydonlari (bot: zamerchi_nazorat.py) — kartada qisqa holat
+  function vMeta(z) {
+    const p = [];
+    if (z.olcham) p.push('📐 ' + esc(z.olcham));
+    if (z.status === 'zamer' && z.kp_muddat) {
+      const kech = new Date(z.kp_muddat) < new Date();
+      p.push(`<span style="color:${kech ? 'var(--red,#d33)' : 'inherit'}">KP ${kech ? 'kechikdi' : 'muddati'}: ${esc(when(z.kp_muddat))}</span>`);
+    } else if (z.status === 'zamer' && !z.olchandi_at && z.zamer_sana) {
+      p.push('📅 ' + esc(z.zamer_sana));
+    }
+    if (z.status === 'rad_etildi' && z.rad_sabab) p.push('Sabab: ' + esc(z.rad_sabab));
+    if (z.erp_zakaz_id) p.push('🔗 ' + esc(z.erp_zakaz_id));
+    return p.length ? `<div class="muted" style="font-size:12px;margin-top:4px;line-height:1.4">${p.join(' · ')}</div>` : '';
+  }
+
   function renderVoronka() {
     const chips = [['hammasi', 'Hammasi'], ['bugun', 'Bugun'], ['mijoz', 'Mijozlar saytidan'], ['sayt', 'ERP\'da kiritilgan'], ['bot', 'Botdan kelgan']];
     $('v-chips').innerHTML = chips.map(([k, l]) => `<button class="chip${KB.vFilter === k ? ' on' : ''}" data-f="${k}" aria-pressed="${KB.vFilter === k}">${l}</button>`).join('');
@@ -368,6 +383,7 @@
           <div style="display:flex;justify-content:space-between;align-items:center"><span class="kc-id">#${z.id}</span>${tag(z.manba)}</div>
           <div class="kc-name">${esc(z.turi)}</div>
           <div class="kc-prod">${esc(z.mijoz_ism)}${z.manzil ? ' · ' + esc(z.manzil) : ''}</div>
+          ${vMeta(z)}
           <div class="kc-ft"><span class="kc-price fin">${z.narx ? esc(mln(z.narx)) : '—'}</span><span class="muted" style="font-size:12px">${esc(z.telefon || '')}</span><span class="muted">${esc(when(z.created_at))}</span></div>
         </button>`).join('') : '<div class="muted" style="text-align:center;padding:16px;font-size:13px">Bo\'sh</div>'}</div></div>`;
     }).join('');
@@ -416,6 +432,12 @@
       <div><div class="di-l">Holat</div><div class="di-v"><span class="badge b-tasd">${esc(st?.l || z.status)}</span> ${tag(z.manba)}</div></div>
       <div><div class="di-l">Kiritgan</div><div class="di-v">${z.manba === 'sayt-mijoz' ? 'Mijoz o\'zi (tentart.uz)' : esc(empName(z.created_by))}</div></div>
       <div><div class="di-l">Sana</div><div class="di-v">${esc(when(z.created_at))}</div></div>
+      ${z.zamer_sana ? `<div><div class="di-l">Zamer kuni</div><div class="di-v">${esc(z.zamer_sana)}</div></div>` : ''}
+      ${z.olchandi_at ? `<div><div class="di-l">O'lchandi</div><div class="di-v">${esc(when(z.olchandi_at))}${z.olcham ? ' · ' + esc(z.olcham) : ''}</div></div>` : ''}
+      ${z.kp_muddat ? `<div><div class="di-l">KP muddati (24 soat)</div><div class="di-v">${esc(when(z.kp_muddat))}</div></div>` : ''}
+      ${z.kp_at ? `<div><div class="di-l">KP berildi</div><div class="di-v">${esc(when(z.kp_at))}${z.aloqa_soni ? ' · ' + Number(z.aloqa_soni) + ' marta qayta aloqa' : ''}</div></div>` : ''}
+      ${z.rad_sabab ? `<div><div class="di-l">Rad sababi</div><div class="di-v">${esc(z.rad_sabab)}</div></div>` : ''}
+      ${z.erp_zakaz_id ? `<div><div class="di-l">ERP zakaz</div><div class="di-v">🔗 ${esc(z.erp_zakaz_id)}</div></div>` : ''}
       ${z.izoh ? `<div style="grid-column:1/-1"><div class="di-l">Mijoz izohi</div><div class="di-v" style="white-space:pre-line">${esc(z.izoh)}</div></div>` : ''}
     </div>
     <div class="fg fin"><label class="fl" for="vd-narx">Narx (so'm)</label><input class="fi" id="vd-narx" inputmode="numeric" value="${z.narx ? Math.round(z.narx) : ''}" placeholder="KP narxi"></div>`;
@@ -424,7 +446,8 @@
       ? [z.status !== 'rad_etildi' ? btn('rad_etildi', 'Rad etildi', 'btn-danger') : '',
         z.status !== 'zamer' ? btn('zamer', '← Zamerga', 'btn-g') : '',
         z.status !== 'kp_tayyor' ? btn('kp_tayyor', 'KP tayyor', 'btn-g') : '',
-        z.status !== 'zakaz' ? btn('zakaz', 'Zakaz bo\'ldi', 'btn-a') : ''].join('')
+        z.status !== 'zakaz' ? btn('zakaz', 'Zakaz bo\'ldi', 'btn-a') : '',
+        z.status === 'zakaz' && !z.erp_zakaz_id ? `<button class="btn btn-a" onclick="kbZakazOch(${z.id})">ERP zakaz ochish →</button>` : ''].join('')
       : '<span class="muted">Faqat ko\'rish huquqi</span>';
     om('m-vd');
   };
@@ -441,6 +464,25 @@
     cm('m-vd');
     toast('✅', 'Holat yangilandi', ZST.find((s) => s.k === status)?.l || status);
     reload();
+    const zz = KB.zak.find((x) => x.id === id);
+    if (status === 'zakaz' && zz && !zz.erp_zakaz_id && typeof openAddZ === 'function') kbZakazOch(id);
+  };
+
+  // Voronkadagi mijozdan ERP zakazini ochish: forma oldindan to'ldiriladi, saqlanganda ikkalasi bog'lanadi
+  window.kbZakazOch = function (id) {
+    const z = KB.zak.find((x) => x.id === id);
+    if (!z || typeof openAddZ !== 'function') return;
+    cm('m-vd');
+    openAddZ();
+    const set = (i, v) => { const el = $(i); if (el && v) el.value = v; };
+    set('z-mijoz', z.mijoz_ism);
+    set('z-tel', z.telefon);
+    set('z-manzil', z.manzil);
+    set('z-masul', 'Abdurahmon');
+    if (z.olcham) set('z-izoh', 'Zamer: ' + z.olcham);
+    window.VORONKA_ID = z.id;
+    const t = $('mz-t');
+    if (t) t.textContent = 'Yangi zakaz · voronka #' + z.id;
   };
 
   // ---------- KASSA (Rasxod daftari asosida) ----------

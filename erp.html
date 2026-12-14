@@ -1840,7 +1840,7 @@ function closeImgPreview(){document.getElementById('img-preview').classList.remo
 // ZAKAZLAR
 // ═══════════════════════════════════════
 function openAddZ(){
-  editId=null;matList=[];prodItems=[];
+  editId=null;matList=[];prodItems=[];window.VORONKA_ID=null;
   pendingFiles={obekt:[],zamer:[]};
   document.getElementById('mz-t').textContent='Yangi zakaz';
   ['z-mijoz','z-tel','z-manzil','z-srok','z-usta','z-soat','z-izoh'].forEach(i=>{const el=document.getElementById(i);if(el)el.value='';});
@@ -1916,7 +1916,10 @@ async function saveZ(){
   try{
     const btn=document.getElementById('save-btn');
     btn.disabled=true;btn.textContent='Saqlanmoqda...';
+    const vid=!editId&&window.VORONKA_ID?window.VORONKA_ID:null;
+    if(vid)z.voronka_id=vid;
     if(editId){await dbUpd('zakazlar',editId,z);}else{await dbIns('zakazlar',z);}
+    if(vid){await db.from('kb_zakazlar').update({erp_zakaz_id:zId}).eq('id',vid);window.VORONKA_ID=null;}
     await loadAll();cm('m-zakaz');
     notif('✅','Saqlandi!',z.id+' — '+z.mijoz);
     btn.disabled=false;btn.textContent='💾 Saqlash';
