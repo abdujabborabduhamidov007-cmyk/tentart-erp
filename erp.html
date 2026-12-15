@@ -1594,7 +1594,8 @@ db.auth.getSession().then(({data:{session}})=>{
 async function loadAll(){
   try{
     const [zr,lr,xr,xar]=await Promise.all([
-      db.from('zakazlar').select('*').order('created_at',{ascending:false}),
+      // Usta/Operator narxsiz view'dan o'qiydi (bazada RLS: zakazlar faqat narx_koradi() ga ochiq)
+      db.from(document.body.classList.contains('narxsiz')?'zakazlar_ish':'zakazlar').select('*').order('created_at',{ascending:false}),
       db.from('lidlar').select('*').order('created_at',{ascending:false}),
       db.from('xodimlar').select('*').order('created_at',{ascending:false}),
       db.from('xarajatlar').select('*').order('created_at',{ascending:false})
@@ -2032,7 +2033,11 @@ async function nextSt(){
   const z=ZZ.find(x=>x.id===curZId);if(!z)return;
   const i=STATS.indexOf(z.status);
   if(i<STATS.length-1){
-    try{await dbUpd('zakazlar',curZId,{status:STATS[i+1]});await loadAll();openDetail(curZId);notif('🔄','Status',STATS[i+1]);}
+    try{
+      // Usta/Operator jadvalga to'g'ridan yoza olmaydi — bazadagi tekshiruvli funksiya orqali (faqat keyingi holat, To'landi emas)
+      if(document.body.classList.contains('narxsiz')){const{error}=await db.rpc('zakaz_status_ozgartir',{p_id:curZId,p_status:STATS[i+1]});if(error)throw error;}
+      else await dbUpd('zakazlar',curZId,{status:STATS[i+1]});
+      await loadAll();openDetail(curZId);notif('🔄','Status',STATS[i+1]);}
     catch(e){notif('❌','Xatolik',e.message);}
   }
 }

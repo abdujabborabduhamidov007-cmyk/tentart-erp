@@ -89,7 +89,8 @@
       q(db.from('kb_employees').select('*').order('department').order('full_name')),
       q(db.from('kb_cashflow').select('*').order('id', { ascending: false }).limit(600)),
       q(db.from('kb_kassa_qoldiq').select('*')),
-      q(db.from('kb_zakazlar').select('*').order('id', { ascending: false }).limit(500)),
+      // Usta/Operator: narxsiz view (bazada kb_zakazlar faqat narx_koradi() ga ochiq)
+      q(db.from(document.body.classList.contains('narxsiz') ? 'kb_zakazlar_ish' : 'kb_zakazlar').select('*').order('id', { ascending: false }).limit(500)),
       q(db.from('kb_davomat').select('*').gte('sana', ymd(since14))),
       q(db.from('kb_dam_kunlari').select('*').gte('sana', ymd(since14))),
       q(db.from('kb_reports').select('*').gte('report_date', ymd(since7)).order('submitted_at', { ascending: false })),
