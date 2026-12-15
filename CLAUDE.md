@@ -32,6 +32,7 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 - `api/claude.js` himoyalangan: faqat bizning saytlardan, faqat tizimga kirgan va `profiles`da bor xodim tokeni bilan, faqat ruxsat etilgan modellar. Yangi sahifadan `/api/claude` chaqirsang, `Authorization: Bearer <session.access_token>` yubor (erp.html'da `aiHeaders()` bor).
 - `profiles`: barcha xodimlar o'qiy oladi, yozish/o'zgartirish/o'chirish faqat Owner'ga (`public.is_owner()` funksiyasi, migratsiya `profiles_only_owner_can_write`). Rol qiymatlari: Owner, Menejer, Zamershik, Usta, Kassir, Operator (bosh harf bilan).
 - Supabase'da ochiq ro'yxatdan o'tish (signup) o'chiq bo'lishi kerak.
+- **Narx bazada yashirilgan** (migratsiya `narx_usta_operatordan_yashirish`, 2026-12-16): `public.narx_koradi()` = Owner/Menejer/Kassir/Zamershik. `public.zakazlar`, `korxona.zakazlar`, `xarajatlar`, `xodimlar`, `lidlar`, `komissiyalar`, `almashtirishlar` faqat shularga ochiq. Usta/Operator narxsiz view'lardan o'qiydi: `zakazlar_ish`, `kb_zakazlar_ish` (egasi huquqi bilan ishlaydigan view — ATAYLAB, ichida `men_rol() is not null`; Supabase "security definer view" ogohlantirishi shu). Ular statusni faqat `rpc('zakaz_status_ozgartir')` orqali o'zgartiradi (bitta qadam oldinga, "To'landi" emas). Yangi narxli ustun qo'shsang — bu view'larga qo'shma yoki NULL qil.
 
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).
