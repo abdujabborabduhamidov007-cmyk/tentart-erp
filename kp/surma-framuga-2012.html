@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Tentart — tijorat taklifi: surma va loft</title>
+<meta name="claude:search" content="Tentart tijorat taklifi: beshta katta oyna ochilishi uchun Slide Master surma eshiklari va OPK loft tizimidagi framugalar. Har bir ochilishning sxemasi jonli animatsiyada ochilib-yopiladi, o'lcham, maydon va summa ko'rsatilgan. Qora-oltin-krem brend ranglarida, sotuv taklifi (KP) ko'rinishida.">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F5F0E8,#141310);--ink:light-dark(#1A1A1A,#F5F0E8);--mut:light-dark(#6b655c,#b9b0a2);--card:light-dark(#fffdf9,#1f1d19);--line:light-dark(#e3dccf,#34302a);--gold:#C9A96E;--dark:#1A1A1A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.08;font-weight:800}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:#1A1A1A;color:#F5F0E8;padding:34px 0 40px}
+.brand{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+.brand b{color:var(--gold);font-size:22px}
+.brand span{font-size:13px;color:#b9b0a2;font-weight:500;letter-spacing:0}
+.hero h1{font-size:clamp(30px,5vw,50px);margin:28px 0 12px}
+.hero p{color:#cfc6b6;max-width:640px;margin:0}
+.tot{display:flex;flex-wrap:wrap;gap:14px;margin-top:26px}
+.tot div{background:#26231e;border-radius:14px;padding:14px 18px;flex:1 1 180px}
+.tot small{display:block;color:#b9b0a2;font-size:13px}
+.tot strong{font-size:26px}
+.tot .big{background:var(--gold);color:#1A1A1A}.tot .big small{color:#3b3222}
+.tot .big strong{font-size:34px}
+</style>
+<header class="hero"><div class="wrap">
+<div class="brand"><b>TENTART</b><span>Tijorat taklifi · 20.12.2026</span></div>
+<h1>Surma eshiklar va framuga — 5 ta ochilish</h1>
+<p>Ingichka profilli Slide Master surma tizimi, 10 mm oyna va 7 mm past ostona. Tepadagi framuga — OPK loft tizimida, surmalar uning tagidan yuradi. Har bir sxemani bosing: eshiklar ochilib-yopiladi.</p>
+<div class="tot">
+<div><small>Surma eshiklar (5 ta)</small><strong id="tS"></strong></div>
+<div><small>Framuga (2 ta)</small><strong id="tL"></strong></div>
+<div class="big"><small>Umumiy summa</small><strong id="tA"></strong></div>
+</div>
+</div></header>
+
+<style>
+.list{padding:34px 0 10px;display:grid;gap:22px}
+.op{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:center}
+@media(max-width:760px){.op{grid-template-columns:minmax(0,1fr)}}
+.op h2{font-size:24px;margin-bottom:6px}
+.meta{color:var(--mut);font-size:15px;margin:0 0 12px}
+.rows{display:grid;gap:6px;font-size:15px}
+.rows div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.rows .sum{border:0;font-size:20px;font-weight:800}
+.rows .sum span:last-child{color:var(--gold)}
+.btn{margin-top:14px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#1A1A1A;color:#F5F0E8;font:700 15px Manrope,sans-serif;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.stage{background:linear-gradient(#cfd8de,#eef1ee 70%,#d9d2c4 70%);border-radius:14px;padding:18px 14px 26px;cursor:pointer}
+.frm{position:relative;margin:0 auto;border:7px solid #2e3236;border-radius:3px;background:linear-gradient(#a9c6d6,#dfe9ea);overflow:hidden}
+.loft{position:absolute;left:0;right:0;top:0;z-index:20;background:#2e3236;border-bottom:6px solid #2e3236}
+.loft i{position:absolute;top:0;bottom:0;border:4px solid #3a3f44;background:linear-gradient(rgba(62,66,70,.62),rgba(62,66,70,.62)),linear-gradient(#a9c6d6,#dfe9ea)}.loft i::after{content:"";position:absolute;left:18%;top:15%;width:6%;height:60%;background:rgba(255,255,255,.3);transform:skewX(-18deg)}
+.pn{position:absolute;bottom:0;border:4px solid #3a3f44;background:rgba(62,66,70,.55);transition:transform 1.2s cubic-bezier(.6,.05,.25,1)}
+.pn::after{content:"";position:absolute;left:18%;top:12%;width:6%;height:40%;background:rgba(255,255,255,.35);transform:skewX(-18deg)}
+.pn.fx{background:rgba(62,66,70,.62)}
+.thr{position:absolute;left:0;right:0;bottom:0;height:5px;background:#2e3236}
+.dim{display:flex;justify-content:space-between;font-size:13px;color:#4a4f53;margin-top:6px}
+.lab{font-size:12px;color:#4a4f53;text-align:center;margin-top:2px}
+</style>
+<main class="wrap list" id="list"></main>
+
+<style>
+.spec{padding:20px 0 30px}
+.spec h2{font-size:30px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.g div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.g h3{font-size:18px;margin-bottom:6px}
+.g p{margin:0;color:var(--mut);font-size:15px}
+table{width:100%;border-collapse:collapse;margin-top:22px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);font-size:15px}
+th{background:#1A1A1A;color:#F5F0E8;font-weight:700}
+td:last-child,th:last-child{text-align:right}
+tfoot td{font-weight:800;font-size:18px}
+</style>
+<section class="wrap spec">
+<h2>Nimalar kiradi</h2>
+<div class="g">
+<div><h3>Surma: Slide Master</h3><p>Ingichka alyuminiy profillar, 10 mm oyna, 7 mm past ostona — oyoq qoqilmaydi, ko'rinish deyarli butun oyna.</p></div>
+<div><h3>Oyna rangi</h3><p>Ko'chaga qaragan barcha 10 mm surma oynalar — pepel (kulrang tonirovka).</p></div>
+<div><h3>Framuga: OPK loft tizimi</h3><p>Tepadagi qo'zg'almas framuga OPK tizimida. Oynasi pastdagi surma bilan bir xil — pepel. Surma tabaqalari framuga tagidan, bir chiziqda yuradi.</p></div>
+<div><h3>Tentart xizmati</h3><p>Bepul zamer, o'z ishlab chiqarishimiz, o'rnatish va 3 yil kafolat.</p></div>
+</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Ochilish</th><th>O'lcham, mm</th><th>Tur</th><th>Maydon, m²</th><th>Summa</th></tr></thead>
+<tbody id="tb"></tbody>
+<tfoot><tr><td colspan="4">Jami</td><td id="tF"></td></tr></tfoot>
+</table></div>
+</section>
+
+<style>
+.ft{background:#1A1A1A;color:#F5F0E8;padding:30px 0}
+.ft .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center}
+.ft strong{font-size:24px;color:var(--gold)}
+.ft p{margin:0;color:#cfc6b6}
+</style>
+<footer class="ft"><div class="wrap">
+<div><strong>97 920-00-01</strong><p>Telegram: @Tentart_maneger · tentart.uz</p></div>
+<p>Narxlar AQSh dollarida. Taklif 20.12.2026 sanasidagi o'lchamlar bo'yicha.</p>
+</div></footer>
+
+<script>
+{
+const S=120,L=250;
+// o: X=fixed, l/r = slides toward left/right end
+const D=[
+ {n:1,w:5320,h:3080,lh:509,p:'X r r r r'},
+ {n:2,w:5325,h:3280,lh:542,p:'X r r r r'},
+ {n:3,w:5460,h:2895,lh:0,p:'X r r r r'},
+ {n:4,w:5450,h:2905,lh:0,p:'X r r r r'},
+ {n:5,w:5440,h:2895,lh:0,p:'X r r l l X'}
+];
+const f=v=>'$'+v.toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0});
+const m2=v=>v.toFixed(2).replace('.',',');
+let tS=0,tL=0,rows='';
+const list=document.getElementById('list');
+list.innerHTML=D.map(d=>{
+  const sh=d.h-d.lh,sa=d.w*sh/1e6,la=d.w*d.lh/1e6,ss=sa*S,ls=la*L;
+  d.sum=ss+ls;tS+=ss;tL+=ls;
+  rows+=`<tr><td>${d.n}-ochilish</td><td>${d.w} × ${sh}</td><td>Surma, pepel</td><td>${m2(sa)}</td><td>${f(ss)}</td></tr>`;
+  if(d.lh) rows+=`<tr><td>${d.n}-ochilish</td><td>${d.w} × ${d.lh}</td><td>Framuga OPK, pepel</td><td>${m2(la)}</td><td>${f(ls)}</td></tr>`;
+  const P=d.p.split(' ');
+  const info=d.lh?`Pastda surma ${d.w} × ${sh} mm, tepada framuga ${d.w} × ${d.lh} mm`:`Surma ${d.w} × ${d.h} mm`;
+  return `<article class="op"><div><div class="stage" data-n="${d.n}" role="button" tabindex="0" aria-label="${d.n}-ochilishni ochish yoki yopish"><div class="frm" id="f${d.n}"></div><div class="dim"><span>${d.w} mm</span><span>balandligi ${d.h} mm</span></div></div></div>
+  <div><h2>${d.n}-ochilish</h2><p class="meta">${info}. ${P.length} ta tabaqa: ${P.filter(x=>x=='X').length} tasi qo'zg'almas, ${P.filter(x=>x!='X').length} tasi suriladi.</p>
+  <div class="rows"><div><span>Surma maydoni</span><span>${m2(sa)} m²</span></div>${d.lh?`<div><span>Framuga maydoni</span><span>${m2(la)} m²</span></div>`:''}
+  <div class="sum"><span>Summa</span><span>${f(d.sum)}</span></div></div>
+  <button class="btn" data-n="${d.n}">Ochish / yopish</button></div></article>`;
+}).join('');
+document.getElementById('tb').innerHTML=rows;
+document.getElementById('tS').textContent=f(tS);
+document.getElementById('tL').textContent=f(tL);
+document.getElementById('tA').textContent=f(tS+tL);
+document.getElementById('tF').textContent=f(tS+tL);
+const st={};
+function draw(d){
+  const el=document.getElementById('f'+d.n),W=el.parentElement.clientWidth-28,sc=W/d.w;
+  const Hh=d.h*sc,lh=d.lh*sc,ph=Hh-(d.lh?lh+6:0)-5,P=d.p.split(' '),pw=(W-4)/P.length;
+  el.style.width=W+'px';el.style.height=Hh+'px';
+  let h=d.lh?`<div class="loft" style="height:${lh}px">${P.map((t,i)=>`<i style="left:${i*pw}px;width:${pw+4}px"></i>`).join('')}</div>`:'';
+  P.forEach((t,i)=>{h+=`<div class="pn ${t=='X'?'fx':''}" data-i="${i}" data-t="${t}" style="left:${i*pw}px;bottom:5px;width:${pw+4}px;height:${ph}px;z-index:${t=='X'?1:2+i}"></div>`});
+  el.innerHTML=h+'<div class="thr"></div>';d.pw=pw;set(d,st[d.n]);
+}
+function set(d,open){
+  const el=document.getElementById('f'+d.n),P=d.p.split(' ');
+  el.querySelectorAll('.pn').forEach(p=>{
+    const i=+p.dataset.i,t=p.dataset.t;let x=0;
+    if(open&&t=='r'){const k=P.indexOf('X');x=-(i-k-1+1)*d.pw+ (i-1)*d.pw*0.06}
+    if(open&&t=='l'){const k=P.lastIndexOf('X');x=(k-i)*d.pw-(P.length-2-i)*d.pw*0.06}
+    p.style.transform=`translateX(${x}px)`;
+    p.style.transitionDelay=open?((t=='r'?i:P.length-i)*0.12)+'s':'0s';
+  });
+}
+function tog(n){st[n]=!st[n];set(D.find(d=>d.n==n),st[n]);}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)tog(+b.dataset.n)});
+document.addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.classList.contains('stage')){e.preventDefault();tog(+e.target.dataset.n)}});
+const ro=new ResizeObserver(()=>D.forEach(draw));ro.observe(list);
+D.forEach(draw);
+let k=0;const auto=setInterval(()=>{D.forEach(d=>{st[d.n]=k%2==0;set(d,st[d.n])});k++},2600);
+document.addEventListener('pointerdown',()=>clearInterval(auto),{once:true});
+}
+</script>
+</body>
+</html>
