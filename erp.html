@@ -1502,7 +1502,7 @@ function fmt(n){if(!n)return '0';return parseInt(n).toLocaleString();}
 function fmtm(n){if(!n)return '0';n=parseInt(n);if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e3)return (n/1e3).toFixed(0)+'K';return n+'';}
 function fdate(d){if(!d)return '—';return new Date(d).toLocaleDateString('uz-UZ',{day:'2-digit',month:'2-digit',year:'numeric'});}
 function dlcls(d){if(!d)return '';const diff=(new Date(d)-new Date())/864e5;if(diff<0)return 'color:var(--danger);font-weight:600';if(diff<=3)return 'color:var(--warn);font-weight:500';return 'color:var(--text2)';}
-function badge(s,cls){return `<span class="badge ${cls||SCLS[s]||'b-new'}">${s}</span>`;}
+function badge(s,cls){return `<span class="badge ${cls||SCLS[s]||'b-new'}">${esc(s)}</span>`;}
 function genId(p){return p+Date.now().toString(36).toUpperCase();}
 function setSt(s){const d=document.getElementById('sync-dot'),t=document.getElementById('sync-txt');if(s==='ok'){d.style.background='var(--green)';t.textContent='Ulangan';}else if(s==='load'){d.style.background='var(--warn)';t.textContent='Yuklanmoqda...';}else{d.style.background='var(--danger)';t.textContent='Xatolik';}}
 function fsize(bytes){if(bytes<1024)return bytes+'B';if(bytes<1048576)return (bytes/1024).toFixed(1)+'KB';return (bytes/1048576).toFixed(1)+'MB';}
@@ -1689,11 +1689,11 @@ function renderProdList(){
         </div>
         <div>
           <label class="fl">O'lcham</label>
-          <input class="fi" placeholder="3x4 m, 2.5x1.8 m..." value="${p.olcham}" oninput="updProd(${p.id},'olcham',this.value)">
+          <input class="fi" placeholder="3x4 m, 2.5x1.8 m..." value="${esc(p.olcham)}" oninput="updProd(${p.id},'olcham',this.value)">
         </div>
         <div>
           <label class="fl">Rang / material</label>
-          <input class="fi" placeholder="RAL 7016, bronza..." value="${p.rang}" oninput="updProd(${p.id},'rang',this.value)">
+          <input class="fi" placeholder="RAL 7016, bronza..." value="${esc(p.rang)}" oninput="updProd(${p.id},'rang',this.value)">
         </div>
         <div>
           <label class="fl">Narx (${zCur==='usd'?'$':"so'm"})</label>
@@ -1868,7 +1868,7 @@ function addMat(){
 function renderMatList(){
   const el=document.getElementById('mat-list');
   if(!matList.length){el.innerHTML='<div style="font-size:12px;color:var(--text3);padding:6px 0">Material yo\'q</div>';return;}
-  el.innerHTML=matList.map((m,i)=>`<div class="mat-row"><span>${m.nom}</span><span>${m.miq} ${m.bir}</span><span class="fin">${fmt(m.narx)}</span><span class="fin" style="color:var(--green);font-weight:600">${fmt(m.miq*m.narx)}</span><div class="ib" onclick="matList.splice(${i},1);renderMatList()">🗑</div></div>`).join('');
+  el.innerHTML=matList.map((m,i)=>`<div class="mat-row"><span>${esc(m.nom)}</span><span>${esc(m.miq)} ${esc(m.bir)}</span><span class="fin">${fmt(m.narx)}</span><span class="fin" style="color:var(--green);font-weight:600">${fmt(m.miq*m.narx)}</span><div class="ib" onclick="matList.splice(${i},1);renderMatList()">🗑</div></div>`).join('');
 }
 
 async function saveZ(){
@@ -1948,9 +1948,9 @@ function openDetail(id){
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px">
     ${prods.map((p,i)=>`
       <div style="background:var(--bg3);border-radius:var(--r2);padding:12px;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;font-size:13px">
-        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">MAHSULOT ${i+1}</div><div style="font-weight:600">${p.mahsulot}</div></div>
-        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">O'LCHAM</div><div>${p.olcham||'—'}</div></div>
-        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">RANG</div><div>${p.rang||'—'}</div></div>
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">MAHSULOT ${i+1}</div><div style="font-weight:600">${esc(p.mahsulot)}</div></div>
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">O'LCHAM</div><div>${esc(p.olcham||'—')}</div></div>
+        <div><div style="font-size:10px;color:var(--text3);margin-bottom:3px">RANG</div><div>${esc(p.rang||'—')}</div></div>
         <div class="fin"><div style="font-size:10px;color:var(--text3);margin-bottom:3px">NARX</div><div style="color:var(--green);font-weight:600">${fz(p.narx,M.cur)}</div></div>
       </div>`).join('')}
     </div>`;
@@ -1966,15 +1966,15 @@ function openDetail(id){
       <div class="fin"><div class="di-l">Qoldiq</div><div class="di-v" style="color:${q>0.5?'var(--warn)':'var(--green)'};font-weight:600">${fz(q,M.cur)}</div></div>
       <div><div class="di-l">Montaj</div><div class="di-v" style="${dlcls(z.montaj)}">${fdate(z.montaj)}</div></div>
       <div><div class="di-l">Manzil</div><div class="di-v">${esc(z.manzil||'—')}</div></div>
-      <div><div class="di-l">Mas'ul</div><div class="di-v">${z.masul||'—'}</div></div>
-      <div><div class="di-l">Usta</div><div class="di-v">${z.usta||'—'}</div></div>
+      <div><div class="di-l">Mas'ul</div><div class="di-v">${esc(z.masul||'—')}</div></div>
+      <div><div class="di-l">Usta</div><div class="di-v">${esc(z.usta||'—')}</div></div>
       <div><div class="di-l">Ish soati</div><div class="di-v">${z.soat||0} soat</div></div>
     </div>
     <div class="fin" style="margin-bottom:20px"><div class="di-l" style="margin-bottom:6px">To'lov — ${M.p}%</div><div class="prog"><div class="prog-f" style="width:${Math.min(100,M.p)}%"></div></div></div>
     ${(z.tolovlar||[]).length?`<div class="fin" style="margin-bottom:16px"><div class="fst">To'lovlar</div>${z.tolovlar.map(t=>`<div class="mat-row"><span>${fdate(t.sana)}</span><span style="font-weight:600;color:var(--green)">${fz(t.summa,t.valyuta)}</span><span class="t-sub">${t.valyuta!==M.cur&&t.kurs?'kurs '+fmt(t.kurs)+' → '+fz(tolConv(t,M.cur),M.cur):''}</span><span></span><span></span></div>`).join('')}</div>`:''}
     ${prodsHtml}
     ${z.izoh?`<div style="background:var(--bg3);border-radius:var(--r2);padding:14px;font-size:13px;color:var(--text2);margin-bottom:16px">📝 ${esc(z.izoh)}</div>`:''}
-    ${mats.length?`<div class="fst">Materiallar</div>${mats.map(m=>`<div class="mat-row"><span>${m.nom}</span><span>${m.miq} ${m.bir}</span><span>${fmt(m.narx)}</span><span style="color:var(--green);font-weight:600">${fmt(m.miq*m.narx)}</span><span></span></div>`).join('')}<div class="fin" style="text-align:right;font-size:13px;font-weight:600;margin-top:8px;color:var(--green)">Jami: ${fmt(mt)} so'm</div>`:''}
+    ${mats.length?`<div class="fst">Materiallar</div>${mats.map(m=>`<div class="mat-row"><span>${esc(m.nom)}</span><span>${esc(m.miq)} ${esc(m.bir)}</span><span>${fmt(m.narx)}</span><span style="color:var(--green);font-weight:600">${fmt(m.miq*m.narx)}</span><span></span></div>`).join('')}<div class="fin" style="text-align:right;font-size:13px;font-weight:600;margin-top:8px;color:var(--green)">Jami: ${fmt(mt)} so'm</div>`:''}
     ${renderUploadedFiles(z.fayllar)}
   `;
   const ns=STATS[si+1];
@@ -2057,7 +2057,7 @@ function renderZ(){
   tb.innerHTML=data.map(z=>{
     const M=zm(z),q=M.q;
     const prods=z.mahsulotlar||[];
-    const prodText=prods.length?prods.map(p=>p.mahsulot+(p.olcham?' ('+p.olcham+')':'')).join('<br>'):(z.mahsulot||'—');
+    const prodText=prods.length?prods.map(p=>esc(p.mahsulot+(p.olcham?' ('+p.olcham+')':''))).join('<br>'):esc(z.mahsulot||'—');
     const filesCount=(z.fayllar||[]).length;
     return `<tr>
       <td class="t-id">${z.id}</td>
@@ -2069,7 +2069,7 @@ function renderZ(){
       <td>${filesCount?`<span style="font-size:12px;color:var(--accent2)">📎 ${filesCount}</span>`:'—'}</td>
       <td>${badge(z.status)}</td>
       <td style="${dlcls(z.montaj)}">${fdate(z.montaj)}</td>
-      <td>${z.masul||'—'}</td>
+      <td>${esc(z.masul||'—')}</td>
       <td><div class="t-act"><div class="ib" onclick="openDetail('${z.id}')">👁</div><div class="ib fin" onclick="editZ('${z.id}')">✏️</div><div class="ib fin" onclick="delZ('${z.id}')" style="color:var(--danger)">🗑</div></div></td>
     </tr>`;}).join('');
 }
@@ -2081,7 +2081,7 @@ function renderKanban(){
     <div class="kc-body">${cards.length?cards.map(z=>{
       const prods=z.mahsulotlar||[];
       const prodText=prods.length?prods.map(p=>p.mahsulot).join(' + '):(z.mahsulot||'');
-      return `<div class="kcard" onclick="openDetail('${z.id}')"><div class="kc-id">${z.id}</div><div class="kc-name">${esc(z.mijoz)}</div><div class="kc-prod">${prodText}</div><div class="kc-ft"><div class="kc-price fin">${fmtm(z.narx)} so'm</div><div style="${dlcls(z.montaj)};font-size:9px">${fdate(z.montaj)}</div></div></div>`;
+      return `<div class="kcard" onclick="openDetail('${z.id}')"><div class="kc-id">${z.id}</div><div class="kc-name">${esc(z.mijoz)}</div><div class="kc-prod">${esc(prodText)}</div><div class="kc-ft"><div class="kc-price fin">${fmtm(z.narx)} so'm</div><div style="${dlcls(z.montaj)};font-size:9px">${fdate(z.montaj)}</div></div></div>`;
     }).join(''):'<div style="text-align:center;padding:16px;font-size:11px;color:var(--text3)">Bo\'sh</div>'}</div></div>`;
   }).join('');
 }
@@ -2104,7 +2104,7 @@ function renderCRM(){
   const hc={'Lead':'b-lead','Aloqada':'b-aloqa','Potentsial':'b-potent','Mijoz':'b-mijoz-c'};
   document.getElementById('c-tbody').innerHTML=data.map(l=>`<tr>
     <td><div class="t-name">${esc(l.ism)}</div></td><td>${esc(l.tel||'—')}</td><td>${esc(l.manba||'—')}</td>
-    <td>${l.mahsulot||'—'}</td><td>${badge(l.holat,hc[l.holat])}</td>
+    <td>${esc(l.mahsulot||'—')}</td><td>${badge(l.holat,hc[l.holat])}</td>
     <td>${fmt(l.byudjet)}</td><td style="font-size:12px;color:var(--text3)">${esc(l.izoh||'—')}</td>
     <td style="font-size:11px;color:var(--text3)">${fdate(l.created_at)}</td>
     <td><div class="t-act">
@@ -2132,9 +2132,9 @@ function renderMoliya(){
     const q=z.narx-z.oldinpul;const p=z.narx?Math.round(z.oldinpul/z.narx*100):0;
     const prods=z.mahsulotlar||[];
     const prodText=prods.length?prods.map(p=>p.mahsulot).join(', '):(z.mahsulot||'—');
-    return `<tr><td class="t-id">${z.id}</td><td>${esc(z.mijoz)}</td><td style="font-size:12px">${prodText}</td><td style="font-weight:600">${fmt(z.narx)}</td><td style="color:var(--green)">${fmt(z.oldinpul)}</td><td style="color:${q>0?'var(--warn)':'var(--green)'}">${fmt(q)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1;max-width:80px"><div class="prog-f" style="width:${p}%"></div></div><span style="font-size:11px;color:var(--text3)">${p}%</span></div></td><td>${badge(z.status)}</td></tr>`;
+    return `<tr><td class="t-id">${z.id}</td><td>${esc(z.mijoz)}</td><td style="font-size:12px">${esc(prodText)}</td><td style="font-weight:600">${fmt(z.narx)}</td><td style="color:var(--green)">${fmt(z.oldinpul)}</td><td style="color:${q>0?'var(--warn)':'var(--green)'}">${fmt(q)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="prog" style="flex:1;max-width:80px"><div class="prog-f" style="width:${p}%"></div></div><span style="font-size:11px;color:var(--text3)">${p}%</span></div></td><td>${badge(z.status)}</td></tr>`;
   }).join('');
-  document.getElementById('x-tbody').innerHTML=XR.map(x=>`<tr><td style="font-size:12px;color:var(--text3)">${fdate(x.sana)}</td><td>${badge(x.kat,'b-olchov')}</td><td>${x.tav}</td><td style="color:var(--danger);font-weight:600">${fmt(x.sum)}</td><td><div class="ib" onclick="delX('${x.id}')" style="color:var(--danger)">🗑</div></td></tr>`).join('');
+  document.getElementById('x-tbody').innerHTML=XR.map(x=>`<tr><td style="font-size:12px;color:var(--text3)">${fdate(x.sana)}</td><td>${badge(x.kat,'b-olchov')}</td><td>${esc(x.tav)}</td><td style="color:var(--danger);font-weight:600">${fmt(x.sum)}</td><td><div class="ib" onclick="delX('${x.id}')" style="color:var(--danger)">🗑</div></td></tr>`).join('');
 }
 function molTab(t,el){document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.remove('on'));el.classList.add('on');['hisobot','xarajat'].forEach(k=>document.getElementById('mol-'+k).style.display=k===t?'':'none');}
 function openAddXarajat(){document.getElementById('xa-sana').value=new Date().toISOString().split('T')[0];['xa-tav','xa-sum'].forEach(i=>document.getElementById(i).value='');om('m-xarajat');}
@@ -2156,7 +2156,7 @@ function renderHR(){
     <div class="hr-card">
       <div class="hrc-top">
         <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;font-weight:800;color:#fff;flex-shrink:0">${x.ism[0]}</div>
-        <div style="flex:1"><div class="hrc-name">${esc(x.ism)}</div><div class="hrc-role">${li[x.lav]||'👤'} ${x.lav}</div></div>
+        <div style="flex:1"><div class="hrc-name">${esc(x.ism)}</div><div class="hrc-role">${li[x.lav]||'👤'} ${esc(x.lav)}</div></div>
         ${badge(x.holat,hc[x.holat]||'b-aktiv')}
       </div>
       <div class="hrc-stats">
@@ -2188,7 +2188,7 @@ function renderDash(){
   document.getElementById('d-tbody').innerHTML=ZZ.slice(0,8).map(z=>{
     const prods=z.mahsulotlar||[];
     const prodText=prods.length?prods.map(p=>p.mahsulot).join(', '):(z.mahsulot||'—');
-    return `<tr onclick="openDetail('${z.id}')" style="cursor:pointer"><td class="t-id">${z.id}</td><td><div class="t-name">${esc(z.mijoz)}</div><div class="t-sub">${esc(z.tel||'')}</div></td><td style="font-size:12px">${prodText}</td><td>${fmt(z.narx)} so'm</td><td>${badge(z.status)}</td><td style="${dlcls(z.montaj)}">${fdate(z.montaj)}</td></tr>`;
+    return `<tr onclick="openDetail('${z.id}')" style="cursor:pointer"><td class="t-id">${z.id}</td><td><div class="t-name">${esc(z.mijoz)}</div><div class="t-sub">${esc(z.tel||'')}</div></td><td style="font-size:12px">${esc(prodText)}</td><td>${fmt(z.narx)} so'm</td><td>${badge(z.status)}</td><td style="${dlcls(z.montaj)}">${fdate(z.montaj)}</td></tr>`;
   }).join('');
   const months=Array.from({length:6},(_,i)=>{const d=new Date();d.setMonth(d.getMonth()-5+i);return d;});
   const vals=months.map(d=>{const m=d.getMonth(),y=d.getFullYear();return ZZ.filter(z=>{const cd=new Date(z.created_at);return cd.getMonth()===m&&cd.getFullYear()===y;}).length;});
@@ -2527,7 +2527,7 @@ function kpiCard(seller, month, year, isOwner) {
           <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px">
             <div>
               <div style="font-weight:500">${esc(z.mijoz)}</div>
-              <div style="font-size:10px;color:var(--text3)">${z.mahsulot||((z.mahsulotlar||[]).map(p=>p.mahsulot).join(', '))}</div>
+              <div style="font-size:10px;color:var(--text3)">${esc(z.mahsulot||((z.mahsulotlar||[]).map(p=>p.mahsulot).join(', ')))}</div>
             </div>
             <div style="text-align:right">
               <div style="color:var(--green);font-weight:600">$${Math.round(z.narx/USD_RATE_KPI).toLocaleString()}</div>
@@ -3166,11 +3166,11 @@ function printShartnoma(id){
   const prodsRows=prods.length?prods.map((p,i)=>`
     <tr>
       <td style="padding:8px 10px;border:1px solid #ddd;text-align:center">${i+1}</td>
-      <td style="padding:8px 10px;border:1px solid #ddd">${p.mahsulot}</td>
-      <td style="padding:8px 10px;border:1px solid #ddd;text-align:center">${p.olcham||'—'}</td>
-      <td style="padding:8px 10px;border:1px solid #ddd;text-align:center">${p.rang||'—'}</td>
+      <td style="padding:8px 10px;border:1px solid #ddd">${esc(p.mahsulot)}</td>
+      <td style="padding:8px 10px;border:1px solid #ddd;text-align:center">${esc(p.olcham||'—')}</td>
+      <td style="padding:8px 10px;border:1px solid #ddd;text-align:center">${esc(p.rang||'—')}</td>
       <td style="padding:8px 10px;border:1px solid #ddd;text-align:right">${parseInt(p.narx).toLocaleString()} so'm</td>
-    </tr>`).join(''):`<tr><td colspan="5" style="padding:8px 10px;border:1px solid #ddd;text-align:center">${z.mahsulot||'—'} — ${z.olcham||''}</td></tr>`;
+    </tr>`).join(''):`<tr><td colspan="5" style="padding:8px 10px;border:1px solid #ddd;text-align:center">${esc(z.mahsulot||'—')} — ${esc(z.olcham||'')}</td></tr>`;
 
   const html=`<!DOCTYPE html>
 <html lang="uz">
