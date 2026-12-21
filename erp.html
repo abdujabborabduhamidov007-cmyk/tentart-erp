@@ -2684,10 +2684,10 @@ Oxirida:
             <button onclick="document.getElementById('vs-shotlist-input').value=document.getElementById('vs-checklist-text').innerText;vsTab('match',document.getElementById('vs-tab-match'));notif('✅','Shot list moslashtirish bo\\'limiga o\\'tkazildi','')" class="btn btn-a btn-sm">→ Moslashtirish</button>
           </div>
         </div>
-        <div id="vs-checklist-text" style="padding:18px;font-size:13px;color:var(--text2);line-height:1.9;white-space:pre-wrap;max-height:600px;overflow-y:auto">${result}</div>
+        <div id="vs-checklist-text" style="padding:18px;font-size:13px;color:var(--text2);line-height:1.9;white-space:pre-wrap;max-height:600px;overflow-y:auto">${esc(result)}</div>
       </div>`;
   } catch(e) {
-    document.getElementById('vs-checklist-result').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${e.message}</div>`;
+    document.getElementById('vs-checklist-result').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${esc(e.message)}</div>`;
   }
   btn.disabled=false; btn.textContent='📋 Shot List Yaratish';
 }
@@ -2845,11 +2845,11 @@ Taxminiy: [X daqiqa]`;
           <div class="th-title">✂️ CapCut Montaj Tartibi</div>
           <button onclick="navigator.clipboard.writeText(document.getElementById('vs-match-text').innerText);notif('📋','Nusxa olindi!','')" class="btn btn-g btn-sm">📋 Nusxa</button>
         </div>
-        <div id="vs-match-text" style="padding:18px;font-size:13px;color:var(--text2);line-height:1.9;white-space:pre-wrap;max-height:600px;overflow-y:auto">${result}</div>
+        <div id="vs-match-text" style="padding:18px;font-size:13px;color:var(--text2);line-height:1.9;white-space:pre-wrap;max-height:600px;overflow-y:auto">${esc(result)}</div>
       </div>`;
     notif('✅','Tayyor!','CapCut montaj tartibi chiqdi');
   } catch(e) {
-    document.getElementById('vs-match-result').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${e.message}</div>`;
+    document.getElementById('vs-match-result').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${esc(e.message)}</div>`;
   }
   btn.disabled=false; btn.textContent='🤖 AI Moslashtirsin';
 }
@@ -2892,10 +2892,10 @@ function mkResultCard(title, content, type, saveTitle) {
   return `
     <div class="tw">
       <div class="th-bar">
-        <div class="th-title">${title}</div>
+        <div class="th-title">${esc(title)}</div>
         <div style="display:flex;gap:6px">
-          <button onclick="navigator.clipboard.writeText(\`${content.replace(/`/g,'\\`')}\`);notif('📋','Nusxa olindi!','')" class="btn btn-g btn-sm">📋 Nusxa</button>
-          <button onclick="mkSave('${type}',\`${saveTitle.replace(/`/g,'\\`')}\`,\`${content.replace(/`/g,'\\`')}\`)" class="btn btn-a btn-sm">💾 Saqlash</button>
+          <button onclick="navigator.clipboard.writeText(${esc(JSON.stringify(content))});notif('📋','Nusxa olindi!','')" class="btn btn-g btn-sm">📋 Nusxa</button>
+          <button onclick="mkSave('${type}',${esc(JSON.stringify(saveTitle))},${esc(JSON.stringify(content))})" class="btn btn-a btn-sm">💾 Saqlash</button>
         </div>
       </div>
       <div style="padding:18px;font-size:13px;color:var(--text2);line-height:1.85;white-space:pre-wrap;max-height:600px;overflow-y:auto">${escaped}</div>
@@ -3019,7 +3019,7 @@ AYTILADIGAN SO'ZLAR (qisqa, aniq):
     const saveTitle = `Reels: ${mavzu} (${mahsulot})`;
     document.getElementById('reels-result-wrap').innerHTML = mkResultCard('🎬 Expert Panel Natijasi — '+mavzu, result, 'reels', saveTitle);
   } catch(e) {
-    document.getElementById('reels-result-wrap').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${e.message}</div>`;
+    document.getElementById('reels-result-wrap').innerHTML = `<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${esc(e.message)}</div>`;
   }
   btn.disabled=false; btn.textContent='✨ Expert Panel Ishlasin';
 }
@@ -3067,7 +3067,7 @@ KUN | TURI | MAVZU | HOOK G'OYA | MAQSAD (reach/engagement/sotish)
     const result = await callAI(prompt, system);
     document.getElementById('mk-reja-result').innerHTML = mkResultCard(`📅 ${oy} Oyi Kontent Rejasi`, result, 'reja', `${oy} oyi kontent rejasi`);
   } catch(e) {
-    document.getElementById('mk-reja-result').innerHTML=`<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${e.message}</div>`;
+    document.getElementById('mk-reja-result').innerHTML=`<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${esc(e.message)}</div>`;
   }
   btn.disabled=false; btn.textContent='📅 Reja Tuzsin';
 }
@@ -3113,7 +3113,7 @@ FORMAT:
     const result = await callAI(prompt, system);
     document.getElementById('post-result-wrap').innerHTML = mkResultCard(`📸 Caption — ${mavzu}`, result, 'post', `Post: ${mavzu}`);
   } catch(e) {
-    document.getElementById('post-result-wrap').innerHTML=`<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${e.message}</div>`;
+    document.getElementById('post-result-wrap').innerHTML=`<div class="tw" style="padding:20px;color:var(--danger)">Xatolik: ${esc(e.message)}</div>`;
   }
   btn.disabled=false; btn.textContent='📸 Caption Yozdirish';
 }
@@ -3140,11 +3140,11 @@ function renderMkArxiv() {
           <div><div class="th-title">${esc(item.title)}</div><div style="font-size:11px;color:var(--text3)">${item.sana} • ${item.type}</div></div>
         </div>
         <div style="display:flex;gap:6px">
-          <button onclick="navigator.clipboard.writeText(\`${mkArxiv[i].content.replace(/`/g,'\\`')}\`);notif('📋','Nusxa olindi!','')" class="btn btn-g btn-sm">📋</button>
+          <button onclick="navigator.clipboard.writeText(${esc(JSON.stringify(item.content))});notif('📋','Nusxa olindi!','')" class="btn btn-g btn-sm">📋</button>
           <button onclick="mkArxiv.splice(${i},1);renderMkArxiv()" class="btn btn-sm" style="color:var(--danger);border:1px solid rgba(248,113,113,.3)">🗑</button>
         </div>
       </div>
-      <div style="padding:16px;font-size:12px;color:var(--text2);line-height:1.8;white-space:pre-wrap;max-height:180px;overflow-y:auto">${item.content.substring(0,500)}${item.content.length>500?'...':''}</div>
+      <div style="padding:16px;font-size:12px;color:var(--text2);line-height:1.8;white-space:pre-wrap;max-height:180px;overflow-y:auto">${esc(item.content.substring(0,500))}${item.content.length>500?'...':''}</div>
     </div>`).join('');
 }
 
