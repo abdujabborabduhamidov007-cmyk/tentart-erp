@@ -1,5 +1,5 @@
 /* Tentart — pergola narx kalkulyatori (montajsiz) va jonli 3D ko'rinish.
-   Konstruksiya Kenan Metal matoli pergolasi bo'yicha: stoyka 6565 (100×100), yon ray 6413 (71×150),
+   Konstruksiya matoli pergola bo'yicha: stoyka 6565 (100×100), yon ray 6413 (71×150),
    old suv tarnovi 5935 (158×125), mato profili 5410 (~50 sm oraliq), mato PVC 850 g/m².
    Ranglar: karkas RAL 7016 (antratsit), mato va 5410 profillar RAL 1013 (oq-sut). Kutubxonasiz, oddiy canvas. */
 (function () {
@@ -70,7 +70,7 @@
       <div class="k-row"><span>1 m² narxi</span><b>${fU(r.m2)}</b></div>
       <div class="k-row"><span>Maydon</span><b>${fM(S.oldi)} × ${fM(S.chiqish)} = ${fM(r.maydon)} m²</b></div>
       <div class="k-sum"><span>Montajsiz narx</span><b>${fU(r.jami)}</b></div>
-      <p class="k-note">Ishlab chiqarish narxi (Kenan Metal profillari, PVC mato, motor). Montaj, yetkazib berish va qo'shimchalar zamerdan keyin aniq hisoblanadi. Narx ${fM(USTUN[r.u])} × ${fM(QATOR[r.q])} m pog'onasi bo'yicha.</p>`;
+      <p class="k-note">Ishlab chiqarish narxi (alyuminiy profillar, PVC mato, motor). Montaj, yetkazib berish va qo'shimchalar zamerdan keyin aniq hisoblanadi. Narx ${fM(USTUN[r.u])} × ${fM(QATOR[r.q])} m pog'onasi bo'yicha.</p>`;
   }
   root.addEventListener('input', (e) => { if (e.target.matches('#k-oldi,#k-chiqish,#k-oldi-r,#k-chiqish-r')) sync(e.target); });
   const btnO = $('#k-ochiq'), btnL = $('#k-led');
