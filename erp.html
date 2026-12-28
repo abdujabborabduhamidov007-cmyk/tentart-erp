@@ -2155,7 +2155,7 @@ function renderHR(){
   document.getElementById('hr-grid').innerHTML=XX.length?XX.map(x=>`
     <div class="hr-card">
       <div class="hrc-top">
-        <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;font-weight:800;color:#fff;flex-shrink:0">${x.ism[0]}</div>
+        <div style="width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:16px;font-weight:800;color:#fff;flex-shrink:0">${esc(x.ism[0])}</div>
         <div style="flex:1"><div class="hrc-name">${esc(x.ism)}</div><div class="hrc-role">${li[x.lav]||'👤'} ${esc(x.lav)}</div></div>
         ${badge(x.holat,hc[x.holat]||'b-aktiv')}
       </div>
@@ -2477,9 +2477,9 @@ function kpiCard(seller, month, year, isOwner) {
   return `
     <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:24px;flex:1;min-width:300px">
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
-        <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:800;color:#fff">${seller[0]}</div>
+        <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:18px;font-weight:800;color:#fff">${esc(seller[0])}</div>
         <div>
-          <div style="font-family:var(--serif);font-size:16px;font-weight:700">${seller}</div>
+          <div style="font-family:var(--serif);font-size:16px;font-weight:700">${esc(seller)}</div>
           <div style="font-size:11px;color:var(--text3)">Sotuvchi</div>
         </div>
         <div style="margin-left:auto;padding:4px 12px;border-radius:12px;font-size:11px;font-weight:700;background:${zone==='max'?'rgba(52,211,153,.15)':zone==='mid'?'rgba(99,102,241,.15)':'rgba(245,158,11,.15)'};color:${zoneColor}">${zoneLabel}</div>
