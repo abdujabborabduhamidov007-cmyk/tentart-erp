@@ -652,7 +652,24 @@
     if (error) throw error;
     KB.port = data || [];
   }
+  // tentart.uz hisoblagichi: sayt_hisob (kunlik jami sonlar)
+  async function renderSaytHisob() {
+    const q = $('st-hisob'); if (!q) return;
+    const boshi = ymd(new Date(Date.now() - 6 * 864e5));
+    const { data, error } = await db.from('sayt_hisob').select('hodisa,manba,soni').gte('kun', boshi).limit(500);
+    if (error) { q.innerHTML = '<div class="muted">Hisoblagich o\'qilmadi</div>'; return; }
+    const jami = (h) => (data || []).filter((r) => r.hodisa === h).reduce((a, r) => a + r.soni, 0);
+    const kir = jami('kirish');
+    if (!data || !data.length) { q.innerHTML = '<div class="muted">Hali hech kim sanalmadi. Hisoblagich 2026-12-29 da yoqildi.</div>'; return; }
+    const NOM = [['kirish', 'Saytga kirdi'], ['kalk', 'Narx hisobladi'], ['qongiroq', 'Qo\'ng\'iroqni bosdi'], ['telegram', 'Telegramni bosdi'], ['ariza', 'Ariza qoldirdi']];
+    const MN = { instagram: 'Instagram', google: 'Google', telegram: 'Telegram', togridan: 'To\'g\'ridan', boshqa: 'Boshqa' };
+    q.innerHTML = NOM.map(([h, nom]) => { const n = jami(h), f = kir ? Math.min(100, Math.round(n / kir * 100)) : 0;
+      return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>${nom}</span><b>${n}${h !== 'kirish' && kir ? ` <span class="muted" style="font-weight:400">· ${f}%</span>` : ''}</b></div>
+        <div style="height:8px;border-radius:4px;background:var(--bg3);margin-top:6px"><div style="height:8px;border-radius:4px;background:#C9A96E;width:${f}%"></div></div></div>`; }).join('')
+      + `<div class="muted" style="font-size:13px;margin-top:14px">Qayerdan kirgan: ${Object.keys(MN).map((m) => [MN[m], data.filter((r) => r.hodisa === 'kirish' && r.manba === m).reduce((a, r) => a + r.soni, 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).map((x) => x[0] + ' ' + x[1]).join(' · ') || '—'}</div>`;
+  }
   async function renderSayt() {
+    renderSaytHisob();
     try { await loadPortfolio(); } catch (e) { toast('⚠️', 'Portfolio yuklanmadi', e.message); }
     const arizalar = KB.zak.filter((z) => z.manba === 'sayt-mijoz');
     const bugun = arizalar.filter((z) => ymd(ts(z.created_at)) === today()).length;

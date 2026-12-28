@@ -34,6 +34,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 - Supabase'da ochiq ro'yxatdan o'tish (signup) o'chiq bo'lishi kerak.
 - **Narx bazada yashirilgan** (migratsiya `narx_usta_operatordan_yashirish`, 2026-12-16): `public.narx_koradi()` = Owner/Menejer/Kassir/Zamershik. `public.zakazlar`, `korxona.zakazlar`, `xarajatlar`, `xodimlar`, `lidlar`, `komissiyalar`, `almashtirishlar` faqat shularga ochiq. Usta/Operator narxsiz view'lardan o'qiydi: `zakazlar_ish`, `kb_zakazlar_ish` (egasi huquqi bilan ishlaydigan view — ATAYLAB, ichida `men_rol() is not null`; Supabase "security definer view" ogohlantirishi shu). Ular statusni faqat `rpc('zakaz_status_ozgartir')` orqali o'zgartiradi (bitta qadam oldinga, "To'landi" emas). Yangi narxli ustun qo'shsang — bu view'larga qo'shma yoki NULL qil.
 
+- **Sayt hisoblagichi** (migratsiya `sayt_hisoblagich`, 2026-12-29): `sayt_hisob` = kunlik jami sonlar (kun, hodisa, manba), faqat Owner/Menejer o'qiydi; sayt `rpc('sayt_sanoq')` orqali qo'shadi (anon'ga ATAYLAB ochiq, faqat ruxsat etilgan so'zlar). Shaxsiy ma'lumot qo'shma. Sinovda `tentart.uz/?sinov=1` och, sanalmaydi.
+
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).
 2. **Katta o'zgarishda avval reja.** 3+ fayl yoki DB sxemasi o'zgarsa — qisqa reja yoz, tasdiq ol, keyin kod.

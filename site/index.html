@@ -617,6 +617,23 @@ document.documentElement.classList.add('js');
     return d;
   }
 
+  // Hisoblagich: faqat kunlik jami son (ism, telefon, IP saqlanmaydi). Bir qurilmadan har amal kuniga bir marta sanaladi.
+  const manba=(()=>{const u=navigator.userAgent,r=document.referrer,q=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
+    if(/instagram/i.test(u+r+q)||q==='ig')return 'instagram';
+    if(/telegram|t\.me/i.test(u+r+q))return 'telegram';
+    if(/google\./i.test(r)||q==='google')return 'google';
+    return !r&&!q||r.includes(location.host)?'togridan':'boshqa';})();
+  function sana(h){
+    if(navigator.webdriver||/bot|crawl|spider|headless|preview/i.test(navigator.userAgent)||location.search.includes('sinov'))return;
+    const k='tt-'+h,kun=new Date().toDateString();
+    try{if(localStorage.getItem(k)===kun)return;localStorage.setItem(k,kun);}catch(e){}
+    fetch(SURL+'/rest/v1/rpc/sayt_sanoq',{method:'POST',headers:H,body:JSON.stringify({p_hodisa:h,p_manba:manba}),keepalive:true}).catch(()=>{});
+  }
+  sana('kirish');
+  document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.addEventListener('click',()=>sana('qongiroq')));
+  document.querySelectorAll('a[href*="t.me/"]').forEach(a=>a.addEventListener('click',()=>sana('telegram')));
+  $('#kalk').addEventListener('input',()=>sana('kalk'));
+
   // Portfolio: ERP'dagi "Sayt" bo'limidan qo'shilganlar devorga qo'shiladi
   fetch(SURL+'/rest/v1/sayt_portfolio?select=sarlavha,joy,mahsulot,rasm_url&korinadi=eq.true&order=tartib.asc,id.desc&limit=12',{headers:H})
     .then(r=>r.ok?r.json():[]).then(rows=>{
@@ -637,6 +654,7 @@ document.documentElement.classList.add('js');
     btn.disabled=true;btn.textContent='Yuborilmoqda…';
     try{
       await rpc('zamer_ariza',{p_ism:d.ism,p_tel:d.tel,p_manzil:d.manzil,p_turi:d.turi,p_izoh:d.izoh});
+      sana('ariza');
       $('#zf-fields').style.display='none';$('#zf-done').style.display='flex';
     }catch(err){
       msg.textContent=err.message+'. Qo\'ng\'iroq qiling: +998 97 920-00-01';msg.className='msg err';
