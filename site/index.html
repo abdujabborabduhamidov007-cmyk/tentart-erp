@@ -16,7 +16,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="/site/img/hero-keng.jpg">
+<link rel="preload" as="image" href="/site/img/hero-telefon.webp" type="image/webp" media="(max-width:760px)">
+<link rel="preload" as="image" href="/site/img/hero-keng.jpg" media="(min-width:761px)">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HomeAndConstructionBusiness","name":"Tentart","url":"https://www.tentart.uz","image":"https://www.tentart.uz/site/img/hero-keng.jpg","description":"Pergola, markiza, gilotina oynalar va sirpanma eshiklar — o'z ishlab chiqarish, 3 yil kafolat, bepul zamer.","areaServed":"Toshkent","telephone":"+998979200001","sameAs":["https://www.instagram.com/tentart.uz/","https://t.me/Tentart_maneger"]}
 </script>
@@ -272,7 +273,7 @@ html.lenis,html.lenis body{height:auto}
 .kalk-h{max-width:900px;margin-bottom:clamp(28px,4vw,48px)}.kalk-h .lead{margin-top:18px;color:var(--on-ink-2)}
 .kalk-g{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,420px);gap:clamp(20px,3vw,40px);align-items:stretch}
 .kalk-3d{position:relative;min-height:440px;background:var(--ink-2)}
-.kalk-3d canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+.kalk-3d canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
 .kalk-3d canvas:active{cursor:grabbing}
 .k-hint{position:absolute;left:14px;bottom:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9A96E;pointer-events:none}
 .kalk-box{background:var(--paper);color:var(--text);padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:18px}
@@ -323,7 +324,7 @@ html.lenis,html.lenis body{height:auto}
 
 <main>
   <section class="hero" data-tone="dark" aria-labelledby="hero-h">
-    <div class="hero-move" style="position:absolute;inset:-6% 0 0 0"><img src="/site/img/hero-keng.jpg" width="1920" height="1080" alt="Kechqurun yoqilgan LED chiroqli pergola va naqshli oltin ustunlar, Mirobod tumani" fetchpriority="high"></div>
+    <div class="hero-move" style="position:absolute;inset:-6% 0 0 0"><picture><source media="(max-width:760px)" srcset="/site/img/hero-telefon.webp" type="image/webp"><img src="/site/img/hero-keng.jpg" width="1920" height="1080" alt="Kechqurun yoqilgan LED chiroqli pergola va naqshli oltin ustunlar, Mirobod tumani" fetchpriority="high"></picture></div>
     <div class="dusk" aria-hidden="true"></div>
     <div class="scrim" aria-hidden="true"></div>
     <p class="where">Mirobod, 66B: pergola, LED yoritish va naqshli ustunlar. Tentart ishi.</p>
