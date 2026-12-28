@@ -17,6 +17,9 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `darslik.html` | To'rt imom darsligi (shaxsiy) | `/darslik` |
 | `site/index.html` | Mijozlar sayti | tentart.uz |
 | `site/kalk.js` | Saytdagi pergola narx kalkulyatori + 3D ko'rinish (Kenan profillari) | tentart.uz `#kalk` |
+| `site/kurs.html` + `site/kurs-darslar.bin` | Gilotina kursi (ustalar uchun pullik): tizer va 1-dars ochiq, 2–18-darslar shifrlangan. **Yig'ilgan fayl, qo'lda tahrirlanmaydi** | tentart.uz `/kurs` |
+| `kurs.js` | Kurs boshqaruvi, faqat Owner: karta, narx, o'quvchi, SMS | erp.html ichida |
+| `api/kurs-sms.js` | iPhone'dan kelgan bank SMS'i → `kurs_sms_qabul` | `/api/kurs-sms` |
 | `api/claude.js` | Vercel funksiya: Claude API proksi (`ANTHROPIC_API_KEY` env'da) | `/api/claude` |
 | `vercel.json` | Yo'naltirishlar (rewrites) va headerlar | — |
 
@@ -35,6 +38,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 - **Narx bazada yashirilgan** (migratsiya `narx_usta_operatordan_yashirish`, 2026-12-16): `public.narx_koradi()` = Owner/Menejer/Kassir/Zamershik. `public.zakazlar`, `korxona.zakazlar`, `xarajatlar`, `xodimlar`, `lidlar`, `komissiyalar`, `almashtirishlar` faqat shularga ochiq. Usta/Operator narxsiz view'lardan o'qiydi: `zakazlar_ish`, `kb_zakazlar_ish` (egasi huquqi bilan ishlaydigan view — ATAYLAB, ichida `men_rol() is not null`; Supabase "security definer view" ogohlantirishi shu). Ular statusni faqat `rpc('zakaz_status_ozgartir')` orqali o'zgartiradi (bitta qadam oldinga, "To'landi" emas). Yangi narxli ustun qo'shsang — bu view'larga qo'shma yoki NULL qil.
 
 - **Sayt hisoblagichi** (migratsiya `sayt_hisoblagich`, 2026-12-29): `sayt_hisob` = kunlik jami sonlar (kun, hodisa, manba), faqat Owner/Menejer o'qiydi; sayt `rpc('sayt_sanoq')` orqali qo'shadi (anon'ga ATAYLAB ochiq, faqat ruxsat etilgan so'zlar). Shaxsiy ma'lumot qo'shma. Sinovda `tentart.uz/?sinov=1` och, sanalmaydi.
+
+- **Gilotina kursi** (migratsiya `kurs_platformasi`, 2026-12-29): o'quvchilar xodimlardan ALOHIDA (`kurs_oquvchi`, Supabase auth emas). `kurs_*` jadvallari RLS yoqilgan, policy ATAYLAB yo'q, faqat `kurs_*` funksiyalari orqali. Darslar kaliti `kurs_dars`da: repoga, chatga yozma. SMS kaliti `kurs_sozlama`da, Owner almashtiradi. Yordamchi `kurs_i_*` funksiyalarni anon/authenticated'ga ochma.
 
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).
