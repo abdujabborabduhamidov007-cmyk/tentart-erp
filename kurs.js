@@ -19,6 +19,7 @@
     const now = Date.now(), faol = D.oquvchi.filter((o) => o.kirish_gacha && new Date(o.kirish_gacha) > now && !o.bloklangan);
     const pul = D.tolov.filter((t) => t.holat === 'tolandi').reduce((a, t) => a + t.summa, 0);
     $('kurs-body').innerHTML = `
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px"><button class="btn btn-a" data-korish="1" style="min-height:48px;font-size:16px">Hamma darsni ko'rish</button><span class="muted">18 dars bepul ochiladi. Faqat sizda bor.</span></div>
     <section class="sg"><div class="sc dark"><div class="sc-l">Faol o'quvchilar</div><div class="sc-v">${faol.length}</div><div class="sc-s">ro'yxatda: ${D.oquvchi.length}</div></div>
       <div class="sc"><div class="sc-l">To'langan</div><div class="sc-v">${som(pul)}</div><div class="sc-s">oxirgi 100 ta hisob ichida</div></div>
       <div class="sc"><div class="sc-l">Sahifa</div><div class="sc-v" style="font-size:20px"><a href="https://www.tentart.uz/kurs" target="_blank" rel="noopener">tentart.uz/kurs ↗</a></div><div class="sc-s">ustalarga shu havola yuboriladi</div></div></section>
@@ -62,6 +63,14 @@
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (d.soz) return soz(d.soz, $('ks-' + d.soz).value);
     if (d.nusxa) { try { await navigator.clipboard.writeText(d.nusxa); toast('✅', 'Nusxa olindi', ''); } catch (x) { toast('⚠️', 'Nusxa olinmadi', ''); } return; }
+    if (d.korish) {
+      b.disabled = true;
+      const { data, error } = await db.rpc('kurs_admin_korish', { p_qurilma: 'ERP' });
+      if (error || !data) { b.disabled = false; return toast('⚠️', 'Ochilmadi', error ? error.message : ''); }
+      // /kurs shu domenda ham bor: kalit havolaga yozilmaydi, brauzer xotirasida qoladi
+      try { localStorage.setItem('gk_token', data); } catch (x) { b.disabled = false; return toast('⚠️', 'Brauzer xotirasi yopiq', 'Private rejimdan chiqing'); }
+      location.href = '/kurs'; return;
+    }
     if (d.yangi) { if (confirm('Yangi kalit olinsinmi? iPhone\'dagi eskisi ishlamay qoladi.')) soz('sms_kalit', ''); return; }
     if (d.amal && confirm(d.nom)) {
       const { data, error } = await db.rpc('kurs_admin_amal', { p_id: Number(d.id), p_amal: d.amal, p_kun: Number(d.kun) || 0 });
