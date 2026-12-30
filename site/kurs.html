@@ -170,7 +170,8 @@ const qurilma=()=>(navigator.userAgent.match(/\(([^)]*)\)/)||[,''])[1].slice(0,1
 const fon=()=>{KIM=HOL?HOL.ism+' · '+HOL.telefon.slice(3).replace(/(..)(...)(..)(..)/,'$1 $2-$3-$4'):'';belgi()};
 const kunQ=()=>Math.max(1,Math.ceil((new Date(HOL.gacha)-Date.now())/864e5));
 // Hisoblagich: faqat kunlik jami son (ism, telefon saqlanmaydi). Bir qurilmadan har amal kuniga bir marta. ERP domenida va ?sinov=1 da sanalmaydi.
-const manba=(()=>{const u=navigator.userAgent,r=document.referrer,q=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();return/instagram/i.test(u+r+q)||q=='ig'?'instagram':/telegram|t\.me/i.test(u+r+q)?'telegram':/google\./i.test(r)||q=='google'?'google':!r&&!q||r.includes(location.host)?'togridan':'boshqa'})();
+const JV=/^\/javob\/?$/.test(location.pathname); // Instagram savol-videosi havolasi: javobni darrov ko'rsatadi
+const manba=(()=>{if(JV&&!document.referrer)return'instagram';const u=navigator.userAgent,r=document.referrer,q=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();return/instagram/i.test(u+r+q)||q=='ig'?'instagram':/telegram|t\.me/i.test(u+r+q)?'telegram':/google\./i.test(r)||q=='google'?'google':!r&&!q||r.includes(location.host)?'togridan':'boshqa'})();
 function sana(h){if(!/^(www\.)?tentart\.uz$/.test(location.hostname)||navigator.webdriver||/bot|crawl|spider|headless|preview/i.test(navigator.userAgent)||location.search.includes('sinov'))return;
  const k='tt-'+h,kun=new Date().toDateString();try{if(localStorage.getItem(k)===kun)return;localStorage.setItem(k,kun)}catch(e){}
  rpc('sayt_sanoq',{p_hodisa:h,p_manba:manba}).catch(()=>{})}
@@ -393,6 +394,6 @@ function belgi(){const x=Math.round(Math.random()*60),sv=`<svg xmlns="http://www
 belgi();setInterval(belgi,7000);
 const yop=v=>document.body.classList.toggle('yop',v);
 document.addEventListener('visibilitychange',()=>yop(document.hidden));addEventListener('blur',()=>yop(true));addEventListener('focus',()=>yop(false));addEventListener('pointerdown',()=>yop(false),true);addEventListener('contextmenu',e=>e.preventDefault());
-if(TOK||xabar){uy();if(TOK)yangila()}else tizer();
+if(TOK||xabar){uy();if(TOK)yangila()}else if(JV){ochdars(1);STEP=STEP.slice();STEP[3]={h:'Javob: faqat bittasiga',t:'Zanjir <b>tepadagi</b> oynaga ulangan. Tepadagisi o‘rtadagisini ilib olib yuradi, pastkisi joyida turadi. Pastdagi chiziqni suring, o‘zingiz ko‘rasiz.',m:'Bu 1-darsdan bir bo‘lak. Dars bepul.',b:1,c:'all',f:['q1','zanjir']};go(3)}else tizer();
 
 }</script></body></html>

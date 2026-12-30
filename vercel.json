@@ -5,6 +5,10 @@
    "destination": "/site/kurs.html"
   },
   {
+   "source": "/javob",
+   "destination": "/site/kurs.html"
+  },
+  {
    "source": "/oila",
    "destination": "/oila.html"
   },
