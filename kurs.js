@@ -9,12 +9,22 @@
   const toast = (ic, t, s) => (typeof notif === 'function' ? notif(ic, t, s) : null);
   const owner = () => { try { return curUser?.rol === 'Owner'; } catch (e) { return false; } };
   const URL_SMS = 'https://erp.tentart.uz/api/kurs-sms';
-  let D = null;
+  let D = null, H = [];
 
   const maydon = (k, nom, izoh, attr) => `<div style="margin-top:12px"><label class="fl" for="ks-${k}">${nom}</label><div style="display:flex;gap:8px"><input class="fi" id="ks-${k}" value="${esc(D.soz[k])}" ${attr || ''} style="flex:1;min-width:0"><button class="btn btn-a" data-soz="${k}">Saqlash</button></div>${izoh ? `<p class="muted" style="font-size:12px;margin-top:4px">${izoh}</p>` : ''}</div>`;
   const nusxa = (nom, q) => `<div style="display:flex;gap:8px;align-items:center;margin:8px 0"><span class="muted" style="width:64px;flex:none">${nom}</span><code style="flex:1;min-width:0;overflow-wrap:anywhere">${esc(q)}</code><button class="btn btn-g btn-sm" data-nusxa="${esc(q)}">Nusxa</button></div>`;
   const qator = (chap, ong) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #ECE4D4;flex-wrap:wrap"><div style="min-width:0">${chap}</div><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${ong}</div></div>`;
 
+  // Kurs sahifasi hisoblagichi: sayt_hisob, oxirgi 7 kun, faqat sonlar
+  function hisob() {
+    const jami = (h) => H.filter((r) => r.hodisa === h).reduce((a, r) => a + r.soni, 0), kir = jami('kurs_kirish');
+    const MN = { instagram: 'Instagram', google: 'Google', telegram: 'Telegram', togridan: 'To\'g\'ridan', boshqa: 'Boshqa' };
+    const man = Object.keys(MN).map((m) => [MN[m], H.filter((r) => r.hodisa === 'kurs_kirish' && r.manba === m).reduce((a, r) => a + r.soni, 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+    return `<div class="panel" style="margin-top:20px"><div class="panel-h"><h3>Kursga kirganlar, 7 kun</h3></div>
+      ${[['kurs_kirish', 'Sahifaga kirdi'], ['kurs_dars1', '1-darsni ochdi'], ['kurs_forma', 'Ro\'yxat oynasini ochdi'], ['kurs_royxat', 'Ro\'yxatdan o\'tdi']].map(([h, nom]) => { const n = jami(h), f = kir ? Math.min(100, Math.round(n / kir * 100)) : 0;
+        return `<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;gap:12px"><span>${nom}</span><b>${n}</b></div><div style="height:8px;border-radius:4px;background:#ECE4D4;margin-top:6px"><div style="height:8px;border-radius:4px;background:#C9A96E;width:${f}%"></div></div></div>`; }).join('')}
+      <p class="muted" style="font-size:13px">${man.length ? 'Qayerdan: ' + man.map((x) => x[0] + ' ' + x[1]).join(' · ') : 'Hali hech kim sanalmadi. Hisoblagich 2026-12-30 da yoqildi.'}</p></div>`;
+  }
   function chiz() {
     const now = Date.now(), faol = D.oquvchi.filter((o) => o.kirish_gacha && new Date(o.kirish_gacha) > now && !o.bloklangan);
     const pul = D.tolov.filter((t) => t.holat === 'tolandi').reduce((a, t) => a + t.summa, 0);
@@ -23,6 +33,7 @@
     <section class="sg"><div class="sc dark"><div class="sc-l">Faol o'quvchilar</div><div class="sc-v">${faol.length}</div><div class="sc-s">ro'yxatda: ${D.oquvchi.length}</div></div>
       <div class="sc"><div class="sc-l">To'langan</div><div class="sc-v">${som(pul)}</div><div class="sc-s">oxirgi 100 ta hisob ichida</div></div>
       <div class="sc"><div class="sc-l">Sahifa</div><div class="sc-v" style="font-size:20px"><a href="https://www.tentart.uz/kurs" target="_blank" rel="noopener">tentart.uz/kurs ↗</a></div><div class="sc-s">ustalarga shu havola yuboriladi</div></div></section>
+    ${hisob()}
     <div class="grid2">
       <div class="panel col1"><div class="panel-h"><h3>To'lov sozlamalari</h3></div>
         ${D.soz.karta ? '' : '<p style="color:#b3262b;font-weight:700">Karta raqami yozilmagan: hozir hech kim to\'lay olmaydi.</p>'}
@@ -52,7 +63,8 @@
   async function yukla() {
     const { data, error } = await db.rpc('kurs_admin');
     if (error) { $('kurs-body').innerHTML = `<p class="muted">Yuklanmadi: ${esc(error.message)}</p>`; return; }
-    D = data; chiz();
+    const { data: sh } = await db.from('sayt_hisob').select('hodisa,manba,soni').like('hodisa', 'kurs_%').gte('kun', new Date(Date.now() - 6 * 864e5 + 5 * 36e5).toISOString().slice(0, 10)).limit(500);
+    D = data; H = sh || []; chiz();
   }
   async function soz(k, q) {
     const { error } = await db.rpc('kurs_admin_soz', { p_kalit: k, p_qiymat: q });
