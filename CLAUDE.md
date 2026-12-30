@@ -16,7 +16,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `oila.html` | Oila byudjeti (shaxsiy) | `/oila` |
 | `darslik.html` | To'rt imom darsligi (shaxsiy) | `/darslik` |
 | `site/index.html` | Mijozlar sayti | tentart.uz |
-| `site/kalk.js` | Saytdagi pergola narx kalkulyatori + 3D ko'rinish (Kenan profillari) | tentart.uz `#kalk` |
+| `site/kalk.js` | Saytdagi pergola narx kalkulyatori (+ WebGL'siz telefonlar uchun zaxira chizma) | tentart.uz `#kalk` |
+| `site/pergola3d.js` + `site/three-r128.min.js` | Kalkulyatorning asosiy 3D ko'rinishi (WebGL, kerak bo'lganda yuklanadi). Ray, ko'ndalang va LED qatorlari soni `pergola.js` (BFB retsepti) bilan BIR XIL bo'lsin: birini o'zgartirsang, `RETSEPT`ni ham o'zgartir | tentart.uz `#kalk` |
 | `site/kurs.html` + `site/kurs-darslar.bin` | Gilotina kursi (ustalar uchun pullik): tizer va 1-dars ochiq, 2–18-darslar shifrlangan. **Yig'ilgan fayl, qo'lda tahrirlanmaydi** | tentart.uz `/kurs` |
 | `kurs.js` | Kurs boshqaruvi, faqat Owner: karta, narx, o'quvchi, SMS | erp.html ichida |
 | `api/kurs-sms.js` | iPhone'dan kelgan bank SMS'i → `kurs_sms_qabul` | `/api/kurs-sms` |

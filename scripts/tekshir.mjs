@@ -9,7 +9,7 @@ const root = new URL('..', import.meta.url).pathname;
 const tmp = mkdtempSync(join(tmpdir(), 'tekshir-'));
 const files = [
   ...readdirSync(root).filter(f => /\.(html|js)$/.test(f)),
-  'site/index.html', 'site/kurs.html', 'api/claude.js', 'api/kurs-sms.js',
+  'site/index.html', 'site/kalk.js', 'site/pergola3d.js', 'site/kurs.html', 'api/claude.js', 'api/kurs-sms.js',
 ];
 let xato = 0, soni = 0;
 
