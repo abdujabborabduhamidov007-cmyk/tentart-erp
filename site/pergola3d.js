@@ -82,12 +82,11 @@
       const bur = Math.atan2(hB - hF, tar), yR = (z) => hB + (hF - hB) * (z / tar), ust = [], tom = new T.Group(); G.add(tom);
       const put = (g, mt, p, par, sd) => { const o = new T.Mesh(g, mt); o.position.set(...p); o.castShadow = sd !== 0; o.receiveShadow = true; (par || G).add(o); return o; };
 
-      // Ustunlar: orasi 4 m gacha; oldida tarnov ostida
+      // Ustunlar: faqat oldida, tarnov ostida, orasi 4 m gacha. Yon tomonga qo'yilmaydi (Abdujabbor, 2026-12-31)
       const ustun = (x, z, h) => { const u = new T.Group(); u.position.set(x, 0, z); G.add(u); const g = pah(K_UST, h); g.rotateX(-Math.PI / 2); const o = put(g, m.kar, [0, 0, 0], u); ust.push(o);
         put(new T.BoxGeometry(0.11, 0.11, 0.11), m.kar, [0, 0.055, 0], u); const c = put(new T.CylinderGeometry(0.038, 0.038, 0.03, 24), m.kar, [0, 0.055, 0.068], u); c.rotation.x = Math.PI / 2; };
-      const nx = Math.max(1, Math.ceil(W / 4 - 1e-9)), nz = Math.max(1, Math.ceil(D / 4 - 1e-9));
+      const nx = Math.max(1, Math.ceil(W / 4 - 1e-9));
       for (let i = 0; i <= nx; i++) ustun(0.05 + ((W - 0.1) * i) / nx, tar, H);
-      for (let j = 1; j < nz; j++) [-0.052, W + 0.052].forEach((x) => { const z = (D * j) / nz; ustun(x, z, yR(z) + 0.1); }); // yonda: ko'ndalang yo'lini to'smasligi uchun ray tashqarisida
 
       // Tarnov: chap-o'ngdan 3 sm chiqadi, yon qopqoqlari bilan
       const tg = pah(K_TAR, W + 0.06); tg.rotateY(-Math.PI / 2); const t0 = put(tg, m.kar, [W + 0.03, H, tar], tom);
