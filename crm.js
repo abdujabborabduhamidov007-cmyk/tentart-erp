@@ -1,5 +1,5 @@
 /* Tentart ERP — "Mijozlar": operator CRM'i. Lid va qo'ng'iroqlar bitta ro'yxatda, har raqamga natija.
-   Ma'lumot faqat rpc orqali: crm_royxat, crm_natija, crm_tarix (bazada Owner/Operator tekshiriladi).
+   Ma'lumot faqat rpc orqali: crm_royxat, crm_natija, crm_tarix, crm_yozuv (bazada Owner/Operator tekshiriladi).
    Operatorning shaxsiy raqamlari ("boshqa") rahbarga berilmaydi, faqat soni. */
 (function () {
   'use strict';
@@ -29,6 +29,7 @@
   #page-mijoz .crm-b{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
   #page-mijoz .crm-b>div{min-width:0;overflow-wrap:anywhere}
   #page-mijoz .crm-tel{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:700;color:var(--ink);text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold);font-variant-numeric:tabular-nums}
+  #page-mijoz .crm-nom{background:none;border:none;padding:0;min-height:44px;font-size:16px;font-weight:700;color:var(--ink);text-align:left;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold)}
   #page-mijoz .crm-n{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
   #page-mijoz .crm-n button{min-height:52px;border-radius:12px;border:1px solid var(--border2);background:#fff;font-size:15px;font-weight:700;padding:6px}
   #page-mijoz .crm-n .kat{grid-column:1/-1;background:var(--ink);color:#F5F0E8;border-color:var(--ink)}
@@ -43,6 +44,8 @@
   #page-mijoz .crm-ch{display:flex;flex-wrap:wrap;gap:8px}
   #page-mijoz .crm-ch button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--border2);background:#fff;font-size:14px;font-weight:600}
   #page-mijoz .crm-ch [aria-pressed=true]{background:var(--ink);color:#F5F0E8}
+  #page-mijoz .crm-eshit{min-height:44px;margin:6px 0}
+  #page-mijoz audio{width:100%;height:44px;margin:6px 0;display:block}
   #page-mijoz .crm-t{font-size:14px;color:var(--text2);line-height:1.5}
   #page-mijoz .t-k{background:#DDEBE1;color:var(--green)}#page-mijoz .t-o{background:#F3E2C4;color:#6B3F0A}#page-mijoz .t-x{background:#F4E1DC;color:var(--danger)}#page-mijoz .t-i{background:var(--bg4);color:var(--text2)}`;
   document.head.appendChild(css);
@@ -66,7 +69,7 @@
       const T = [];
       (tarix.zakaz || []).forEach((z) => T.push(`<div>Voronka #${Number(z.id)} · ${esc(z.turi)} · ${esc(ZST[z.status] || z.status)}</div>`));
       (tarix.natija || []).forEach((n) => T.push(`<div>${vaqt(n.at)} · <b>${esc(NAT[n.natija]?.[0])}</b>${n.izoh ? ' · ' + esc(n.izoh) : ''} · ${esc(n.kim)}</div>`));
-      (tarix.qong || []).slice(0, 6).forEach((q) => T.push(`<div>${vaqt(q.at)} · ${q.yon === 0 ? 'kiruvchi' : 'chiquvchi'} · ${q.javob ? daq(q.sek) : 'javobsiz'}${q.xulosa ? '<br>' + esc(q.xulosa) : ''}</div>`));
+      (tarix.qong || []).slice(0, 6).forEach((q) => T.push(`<div>${vaqt(q.at)} · ${q.yon === 0 ? 'kiruvchi' : 'chiquvchi'} · ${q.javob ? daq(q.sek) : 'javobsiz'}${q.xulosa ? '<br>' + esc(q.xulosa) : ''}${q.yoz ? `<div><button class="btn btn-g crm-eshit" data-yoz="${esc(q.id)}">▶ Suhbatni eshitish</button></div>` : q.javob && q.yon === 0 ? '<br><i>Yozuvi yo\'q</i>' : ''}</div>`));
       h += `<div class="crm-t" style="margin-top:14px"><b>Tarix</b>${T.join('') || '<div>Hali yozuv yo\'q.</div>'}</div>`;
     }
     return h;
@@ -100,7 +103,7 @@
     const B = G('boshqa');
     if (B.length) h += `<section class="panel"><div class="panel-h"><div><h3>${GUR.boshqa[0]}</h3><div class="muted" style="font-size:14px">${GUR.boshqa[1]}</div></div><button class="btn btn-g" data-a="bosh" aria-expanded="${boshqaOch}">${boshqaOch ? 'Yopish' : B.length + ' ta'}</button></div>${boshqaOch ? '<div>' + B.map((x) => karta(x)).join('') + '</div>' : ''}</section>`;
     else if (ega && D.boshqa) h += `<p class="crm-t" style="margin-bottom:16px">Yana ${D.boshqa} ta raqam mijozga o'xshamaydi. Ularni faqat operator ko'radi.</p>`;
-    if (D.oxirgi.length) h += `<section class="panel"><h3>Oxirgi natijalar</h3><div>${D.oxirgi.map((n) => `<div class="crm-k"><div class="crm-b"><div><b>${esc(n.ism || n.tel)}</b><div class="crm-t">${vaqt(n.at)} · ${esc(n.kim)}${n.izoh ? '<br>' + esc(n.izoh) : ''}${n.keyingi ? '<br>Qayta: ' + kun(n.keyingi) : ''}</div></div><span class="tag ${NAT[n.natija][1]}">${esc(NAT[n.natija][0]).toUpperCase()}</span></div></div>`).join('')}</div></section>`;
+    if (D.oxirgi.length) h += `<section class="panel"><h3>Oxirgi natijalar</h3><div>${D.oxirgi.map((n) => `<div class="crm-k"><div class="crm-b"><div><button class="crm-nom" data-kor="${esc(n.t9)}">${esc(n.ism || n.tel)}</button><div class="crm-t">${vaqt(n.at)} · ${esc(n.kim)}${n.izoh ? '<br>' + esc(n.izoh) : ''}${n.keyingi ? '<br>Qayta: ' + kun(n.keyingi) : ''}</div></div><span class="tag ${NAT[n.natija][1]}">${esc(NAT[n.natija][0]).toUpperCase()}</span></div></div>`).join('')}</div></section>`;
     $('mijoz-body').innerHTML = h + '</div>';
   }
   let QOLDA = null;
@@ -129,6 +132,16 @@
     if (och === t9 && data && !tur) { tarix = data; chiz(); } else if (och === t9) tarix = data;
   }
 
+  async function eshit(b, id) {
+    b.disabled = true; b.textContent = 'Ochilyapti…';
+    const { data, error } = await db.rpc('crm_yozuv', { p_id: id });
+    if (error || !/^https:\/\/[a-z0-9-]+\.moizvonki\.ru\//.test(data || '')) { b.disabled = false; b.textContent = '▶ Suhbatni eshitish'; return toast('⚠️', 'Yozuv ochilmadi', error ? error.message : ''); }
+    document.querySelectorAll('#page-mijoz audio').forEach((x) => x.pause());
+    const a = document.createElement('audio'); a.controls = true; a.src = data;
+    a.addEventListener('error', () => { a.replaceWith(Object.assign(document.createElement('div'), { textContent: 'Yozuv yuklanmadi. Keyinroq urinib ko\'ring.' })); });
+    b.replaceWith(a); a.play().catch(() => { /* foydalanuvchi o'zi bosadi */ });
+  }
+
   function bog() {
     const el = $('mijoz-body');
     el.addEventListener('click', (e) => {
@@ -137,6 +150,12 @@
       if (d.a === 'kop') { limit += 30; return chiz(); }
       if (d.a === 'bosh') { boshqaOch = !boshqaOch; return chiz(); }
       if (d.a === 'qolda' || d.a === 'qyop') { qolda = d.a === 'qolda'; chiz(); $('cq-t')?.focus(); return; }
+      if (d.yoz) return eshit(b, d.yoz);
+      if (d.kor) {
+        const n = D.oxirgi.find((o) => o.t9 === d.kor); if (!n) return;
+        if (!D.royxat.some((r) => r.t9 === n.t9)) QOLDA = { t9: n.t9, tel: n.tel, ism: n.ism || '', manba: 'qolda' };
+        ochish(n.t9, n.tel); el.querySelector('[data-och="' + n.t9 + '"]')?.scrollIntoView({ block: 'center' }); return;
+      }
       if (d.mx) { b.disabled = true; return saqla({ tel: d.mx }, 'x', {}).then(() => { b.disabled = false; }); }
       if (d.och) { if (och === d.och) { och = null; tur = ''; return chiz(); }
         const x = D.royxat.find((r) => r.t9 === d.och) || QOLDA; if (x.guruh === 'boshqa') x.guruh = 'qongiroq'; return ochish(d.och, x.tel); }
@@ -160,6 +179,8 @@
       }
       if (f === 'o') return saqla(x, 'o', { p_keyingi: v('cf-k'), p_izoh: v('cf-iz') });
     });
+    // yangi qo'ng'iroq o'zi chiqadi: sahifa ochiq va hech narsa yozilmayotgan bo'lsa, har 30 soniyada
+    setInterval(() => { if (!document.hidden && $('page-mijoz').classList.contains('on') && !och && !qolda && !band) yukla(); }, 30000);
     // qo'ng'iroqdan qaytganda yangilanadi (forma ochiq bo'lsa tegmaydi)
     document.addEventListener('visibilitychange', () => { if (!document.hidden && $('page-mijoz').classList.contains('on') && !och && !qolda) yukla(); });
   }

@@ -46,7 +46,7 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 
 - **Mening kunim** (migratsiya `mening_kunim`, 2026-12-31): `ish_kuni` RLS yoqilgan, policy ATAYLAB yo'q, faqat `kun_*` funksiyalari orqali. Vaqtni server qo'yadi (Asia/Tashkent). Kun yopilganda botning `reports` va `davomat_manba` (manba 'ozi') jadvaliga ham yoziladi. 2027-02-01 gacha sinov: yakuniy davomat hali botda. `kun_i_*` yordamchilarni authenticated'ga ochma.
 
-- **Mijozlar (CRM)** (migratsiya `operator_crm`, 2026-12-31): `crm_aloqa` policy ATAYLAB yo'q, faqat `crm_*` funksiyalari. Kalit = telefonning oxirgi 9 raqami. Natija botning `lid_kuzatuv` va `public.leads.operator_contacted` maydoniga ham yoziladi. Zamer kelishilsa `korxona.zakazlar`ga `xabar_yuborildi=false` tushadi, bot (`temur_nazorat.erp_zamerlar`) zamerchiga xabar beradi. Operatorning mijozga aloqasi yo'q raqamlari (guruh 'boshqa') rahbarga ko'rsatilmaydi: shunday qolsin. Eski "CRM — lidlar" sahifasi yashirilgan.
+- **Mijozlar (CRM)** (migratsiya `operator_crm`, 2026-12-31): `crm_aloqa` policy ATAYLAB yo'q, faqat `crm_*` funksiyalari. Kalit = telefonning oxirgi 9 raqami. Natija botning `lid_kuzatuv` va `public.leads.operator_contacted` maydoniga ham yoziladi. Zamer kelishilsa `korxona.zakazlar`ga `xabar_yuborildi=false` tushadi, bot (`temur_nazorat.erp_zamerlar`) zamerchiga xabar beradi. Operatorning mijozga aloqasi yo'q raqamlari (guruh 'boshqa') rahbarga ko'rsatilmaydi: shunday qolsin. Suhbat yozuvi (`crm_yozuv`): Operator hammasini, Owner faqat mijoz ekani aniq raqamlarni (`crm_i_mijoz`) eshitadi. Eski "CRM — lidlar" sahifasi yashirilgan.
 
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).
