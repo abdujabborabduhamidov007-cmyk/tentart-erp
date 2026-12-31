@@ -409,6 +409,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         <div class="sb-sec">
           <div class="sb-sec-t">Asosiy</div>
           <div class="ni" data-page="kun" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Mening kunim</div>
+          <div class="ni" data-page="mijoz" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></span>Mijozlar<span class="ni-badge" id="nb-m">•</span></div>
           <div class="ni on" data-page="bosh" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Bosh panel</div>
           <div class="ni" data-page="voronka" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span>Zamer voronkasi<span class="ni-badge" id="nb-v">0</span></div>
           <div class="ni" data-page="zakazlar" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Zakazlar<span class="ni-badge" id="nb-z">0</span></div>
@@ -433,7 +434,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         </div>
         <div class="sb-sec" id="sb-biznes">
           <div class="sb-sec-t">Savdo va boshqaruv</div>
-          <div class="ni" data-page="crm" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>CRM — lidlar<span class="ni-badge" id="nb-l">0</span></div>
+          <div class="ni" data-page="crm" role="button" tabindex="0" style="display:none"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg></span>CRM — lidlar<span class="ni-badge" id="nb-l">0</span></div>
           <div class="ni" data-page="dashboard" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Zakaz statistikasi</div>
           <div class="ni" data-page="moliya" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Moliya</div>
           <div class="ni" data-page="hr" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18c.8-2.2 2.4-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/></svg></span>Xodimlar kartasi</div>
@@ -621,6 +622,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         <div class="page" id="page-panel"><div id="pn-body"></div></div>
         <div class="page" id="page-obyekt"><div id="ob-body"></div></div>
         <div class="page" id="page-kun"><div id="kun-body"><div class="muted">Yuklanmoqda…</div></div></div>
+        <div class="page" id="page-mijoz"><div id="mijoz-body"><div class="muted">Yuklanmoqda…</div></div></div>
         <div class="page" id="page-kurs"><div id="kurs-body"></div></div>
         <div class="page" id="page-tz"><div id="tz-body"></div></div>
 
@@ -1553,6 +1555,7 @@ async function startApp(user){
   }
   if(!['Owner','Menejer'].includes(curUser.rol)){document.querySelector('.ni[data-page="sayt"]')?.style.setProperty('display','none');}
   if(curUser.rol==='Owner'){document.querySelector('.ni[data-page="kurs"]')?.style.removeProperty('display');}
+  if(!['Owner','Operator'].includes(curUser.rol)){document.querySelector('.ni[data-page="mijoz"]')?.style.setProperty('display','none');}
   if(!['Owner','Kassir'].includes(curUser.rol)){document.getElementById('sb-bux')?.style.setProperty('display','none');}
   if(!['Owner','Menejer','Kassir'].includes(curUser.rol)){document.getElementById('ni-rasxod')?.style.setProperty('display','none');}
   if(!['Owner','Menejer','Kassir'].includes(curUser.rol)){
@@ -1561,7 +1564,7 @@ async function startApp(user){
   // Ustalar va operator: faqat zakaz ma'lumotlari, narx va pul ko'rinmaydi
   if(['Usta','Operator'].includes(curUser.rol)){
     document.body.classList.add('narxsiz');
-    const ruxsat=['kun','voronka','zakazlar','kanban'];
+    const ruxsat=['kun','mijoz','voronka','zakazlar','kanban'];
     document.querySelectorAll('.ni[data-page]').forEach(el=>{if(!ruxsat.includes(el.dataset.page))el.style.display='none';});
     document.querySelectorAll('.sb-sec').forEach(sec=>{if(![...sec.querySelectorAll('.ni')].some(n=>n.style.display!=='none'))sec.style.display='none';});
   }
@@ -1624,9 +1627,9 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     this.classList.add('on');
     document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('on'));
     document.getElementById('page-'+p).classList.add('on');
-    const T={kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'Kommersiya taklifi',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
+    const T={mijoz:'Mijozlar',kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'Kommersiya taklifi',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
     document.getElementById('ptitle').textContent=T[p]||p;
-    const AL={kun:'',kurs:'',tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
+    const AL={mijoz:'',kun:'',kurs:'',tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
     const ab=document.getElementById('tb-add-btn');
     ab.textContent=AL[p]||'+ Yangi zakaz';ab.style.display=AL[p]===''?'none':'';
     if(document.body.classList.contains('narxsiz')&&p!=='voronka')ab.style.display='none';
@@ -1636,6 +1639,7 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     if(window.tzRenderPage)tzRenderPage(p);
     if(window.kursRenderPage)kursRenderPage(p);
     if(window.kunRenderPage)kunRenderPage(p);
+    if(window.crmRenderPage)crmRenderPage(p);
     if(p==='moliya')renderMoliya();
     if(p==='hr')renderHR();
     if(p==='narxlar'){renderNarxTable('pergola');}
@@ -3576,6 +3580,7 @@ function kpDownload(){
 <script src="tz.js"></script>
 <script src="kurs.js"></script>
 <script src="kun.js"></script>
+<script src="crm.js"></script>
 <script src="pergola.js"></script>
 <script>
 /* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */

@@ -53,7 +53,7 @@
     const b = D.belgi; if (!b) return '';
     const kun = (s) => (s ? kunNom(s) : 'hali yo\'q');
     const R = {
-      Operator: ['Telefon qoldirgan, hali bog\'lanilmagan', b.n + ' ta', b.n === 0, 'voronka', 'Voronka'],
+      Operator: ['Mijoz va qo\'ng\'iroq natijasi yozilmagan', b.n + ' ta', b.n === 0, 'mijoz', 'Ochish'],
       Zamershik: ['Zamer bosqichida · KP javobini kutyapti', b.n + ' · ' + b.kp, b.n === 0, 'voronka', 'Voronka'],
       Menejer: ['Bugungi prixod-rasxod yozuvi (oxirgisi: ' + kun(b.oxirgi) + ')', b.n + ' ta', b.n > 0, '/rasxod', 'Daftar'],
       Kassir: ['Bugungi pul harakati (oxirgisi: ' + kun(b.oxirgi) + ')', b.n + ' ta', b.n > 0, 'ph', 'Ochish'],
