@@ -19,6 +19,7 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `site/kalk.js` | Saytdagi pergola narx kalkulyatori (+ WebGL'siz telefonlar uchun zaxira chizma) | tentart.uz `#kalk` |
 | `site/pergola3d.js` + `site/three-r128.min.js` | Kalkulyatorning asosiy 3D ko'rinishi (WebGL, kerak bo'lganda yuklanadi). Ray, ko'ndalang va LED qatorlari soni `pergola.js` (BFB retsepti) bilan BIR XIL bo'lsin: birini o'zgartirsang, `RETSEPT`ni ham o'zgartir. Ustun faqat oldida (oralig'i 4 m gacha), yonda yo'q | tentart.uz `#kalk` |
 | `site/kurs.html` + `site/kurs-darslar.bin` | Gilotina kursi (ustalar uchun pullik): tizer va 1-dars ochiq, 2–18-darslar shifrlangan. **Yig'ilgan fayl, qo'lda tahrirlanmaydi** | tentart.uz `/kurs` |
+| `kun.js` | "Mening kunim": ishni boshlash/tugatish, vazifa, unutilgan kun so'rovi; Owner/Menejer/Kassir'ga jamoa ko'rinishi | erp.html ichida |
 | `kurs.js` | Kurs boshqaruvi, faqat Owner: karta, narx, o'quvchi, SMS | erp.html ichida |
 | `api/kurs-sms.js` | iPhone'dan kelgan bank SMS'i → `kurs_sms_qabul` | `/api/kurs-sms` |
 | `api/claude.js` | Vercel funksiya: Claude API proksi (`ANTHROPIC_API_KEY` env'da) | `/api/claude` |
@@ -41,6 +42,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 - **Sayt hisoblagichi** (migratsiya `sayt_hisoblagich`, 2026-12-29): `sayt_hisob` = kunlik jami sonlar (kun, hodisa, manba), faqat Owner/Menejer o'qiydi; sayt `rpc('sayt_sanoq')` orqali qo'shadi (anon'ga ATAYLAB ochiq, faqat ruxsat etilgan so'zlar). Shaxsiy ma'lumot qo'shma. Sinovda `tentart.uz/?sinov=1` och, sanalmaydi. Kurs sahifasi (2026-12-30): `kurs_kirish`, `kurs_dars1`, `kurs_forma`, `kurs_royxat`; ERP → Gilotina kursi'da ko'rinadi.
 
 - **Gilotina kursi** (migratsiya `kurs_platformasi`, 2026-12-29): o'quvchilar xodimlardan ALOHIDA (`kurs_oquvchi`, Supabase auth emas). `kurs_*` jadvallari RLS yoqilgan, policy ATAYLAB yo'q, faqat `kurs_*` funksiyalari orqali. Darslar kaliti `kurs_dars`da: repoga, chatga yozma. SMS kaliti `kurs_sozlama`da, Owner almashtiradi. Yordamchi `kurs_i_*` funksiyalarni anon/authenticated'ga ochma.
+
+- **Mening kunim** (migratsiya `mening_kunim`, 2026-12-31): `ish_kuni` RLS yoqilgan, policy ATAYLAB yo'q, faqat `kun_*` funksiyalari orqali. Vaqtni server qo'yadi (Asia/Tashkent). Kun yopilganda botning `reports` va `davomat_manba` (manba 'ozi') jadvaliga ham yoziladi. 2027-02-01 gacha sinov: yakuniy davomat hali botda. `kun_i_*` yordamchilarni authenticated'ga ochma.
 
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).
