@@ -21,6 +21,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `site/kurs.html` + `site/kurs-darslar.bin` | Gilotina kursi (ustalar uchun pullik): tizer va 1-dars ochiq, 2–18-darslar shifrlangan. **Yig'ilgan fayl, qo'lda tahrirlanmaydi** | tentart.uz `/kurs` |
 | `kun.js` | "Mening kunim": ishni boshlash/tugatish, vazifa, unutilgan kun so'rovi; Owner/Menejer/Kassir'ga jamoa ko'rinishi | erp.html ichida |
 | `crm.js` | "Mijozlar": operator CRM'i (Owner, Operator): bosqichlar ustun (Yangi → Gaplashildi → O'ylayapti → Zamer → KP → Zakaz), mijoz kartasi yonidan ochiladi, har raqamga natija | erp.html ichida |
+| `kp.js` | "KP" (Owner, Menejer, Zamershik): zamer → o'lcham o'zi tushadi → narx → havola, WhatsApp/Telegram; mijoz ochgani va "Menga ma'qul" ko'rinadi | erp.html ichida |
+| `site/kp.html` | Mijoz ochadigan KP, login so'ramaydi. Ichida Kenan nomi, tannarx, mijoz telefoni bo'lmasin | tentart.uz `/kp/<kalit>` |
 | `kurs.js` | Kurs boshqaruvi, faqat Owner: karta, narx, o'quvchi, SMS | erp.html ichida |
 | `api/kurs-sms.js` | iPhone'dan kelgan bank SMS'i → `kurs_sms_qabul` | `/api/kurs-sms` |
 | `api/claude.js` | Vercel funksiya: Claude API proksi (`ANTHROPIC_API_KEY` env'da) | `/api/claude` |
@@ -47,6 +49,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 - **Mening kunim** (migratsiya `mening_kunim`, 2026-12-31): `ish_kuni` RLS yoqilgan, policy ATAYLAB yo'q, faqat `kun_*` funksiyalari orqali. Vaqtni server qo'yadi (Asia/Tashkent). Kun yopilganda botning `reports` va `davomat_manba` (manba 'ozi') jadvaliga ham yoziladi. 2027-02-01 gacha sinov: yakuniy davomat hali botda. `kun_i_*` yordamchilarni authenticated'ga ochma.
 
 - **Mijozlar (CRM)** (migratsiya `operator_crm`, 2026-12-31): `crm_aloqa` policy ATAYLAB yo'q, faqat `crm_*` funksiyalari. Kalit = telefonning oxirgi 9 raqami. Natija botning `lid_kuzatuv` va `public.leads.operator_contacted` maydoniga ham yoziladi. Zamer kelishilsa `korxona.zakazlar`ga `xabar_yuborildi=false` tushadi, bot (`temur_nazorat.erp_zamerlar`) zamerchiga xabar beradi. Operatorning mijozga aloqasi yo'q raqamlari (guruh 'boshqa') rahbarga ko'rsatilmaydi: shunday qolsin. Suhbat yozuvi (`crm_yozuv`): Operator hammasini, Owner faqat mijoz ekani aniq raqamlarni (`crm_i_mijoz`) eshitadi. Eski "CRM — lidlar" sahifasi yashirilgan. Doska `rpc('crm_doska')` (migratsiya `crm_doska`, 2027-01-01): bitta mijoz bitta ustunda, narx va KP izohi faqat Owner'ga; tugaganiga 30 kun o'tgan zakaz ko'rinmaydi. `crm_royxat` eski sahifa uchun qoldirilgan.
+
+- **KP havolasi** (migratsiya `kp_havola`, 2027-01-01): `korxona.kp_taklif`, anon/authenticated'ga policy ATAYLAB yo'q, faqat `kp_*` funksiyalari. `kp_ochish` va `kp_rozi` anon'ga ATAYLAB ochiq, himoyasi 16 belgili tasodifiy kalit. KP saqlansa `korxona.zakazlar` narx/status/kp_at o'zi yangilanadi; tuzatilganda havola o'zgarmaydi, narx o'zgarsa mijozning roziligi bekor bo'ladi. Rozilikni bot (`zamerchi_nazorat.kp_rozilik`) egasiga va zamerchiga yozadi. Sinovda havolaga `?ozim=1` qo'sh, sanalmaydi.
 
 ## Ish tartibi (Boris Cherny usuli)
 1. **Avval o'qi, keyin yoz.** Kerakli joyni `grep` bilan top (`erp.html` 3500+ qator — butun faylni o'qima).

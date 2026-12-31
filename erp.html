@@ -412,6 +412,7 @@ textarea.fi{resize:vertical;min-height:80px;}
           <div class="ni" data-page="mijoz" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/></svg></span>Mijozlar<span class="ni-badge" id="nb-m">•</span></div>
           <div class="ni on" data-page="bosh" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>Bosh panel</div>
           <div class="ni" data-page="voronka" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span>Zamer voronkasi<span class="ni-badge" id="nb-v">0</span></div>
+          <div class="ni" data-page="kp" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span>KP</div>
           <div class="ni" data-page="zakazlar" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg></span>Zakazlar<span class="ni-badge" id="nb-z">0</span></div>
           <div class="ni" data-page="kanban" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="10" rx="1.5"/><rect x="17" y="4" width="4" height="13" rx="1.5"/></svg></span>Kanban</div>
           <div class="ni" data-page="kassa" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></svg></span>Kassa</div>
@@ -439,7 +440,6 @@ textarea.fi{resize:vertical;min-height:80px;}
           <div class="ni" data-page="moliya" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Moliya</div>
           <div class="ni" data-page="hr" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 18c.8-2.2 2.4-3.3 4.5-3.3s3.7 1.1 4.5 3.3"/></svg></span>Xodimlar kartasi</div>
           <div class="ni" data-page="narxlar" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg></span>Narxlar bazasi</div>
-          <div class="ni" data-page="kp" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5"/><path d="M9 13h7M9 17h5"/></svg></span>Kommersiya taklifi</div>
           <div class="ni" data-page="kpi" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg></span>KPI va savdo</div>
         </div>
         <div class="sb-sec">
@@ -1207,79 +1207,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         </div>
 
         <!-- KOMMERSIYA TAKLIFI -->
-        <div class="page" id="page-kp">
-          <!-- Header -->
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
-            <div>
-              <div style="font-family:var(--serif);font-size:20px;font-weight:700">📄 Kommersiya Taklifi</div>
-              <div style="font-size:12px;color:var(--text3);margin-top:3px">Mijoz va mahsulot ma'lumotlaridan professional KP yarating</div>
-            </div>
-            <div style="display:flex;gap:8px" id="kp-actions-top"></div>
-          </div>
-
-          <!-- FORM VIEW -->
-          <div id="kp-form-view">
-            <div style="display:grid;grid-template-columns:1fr;gap:16px">
-              <!-- Mijoz -->
-              <div class="tw">
-                <div class="th-bar"><div class="th-title">Mijoz ma'lumotlari</div></div>
-                <div style="padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px">
-                  <div><label class="fl">Mijoz ismi *</label><input class="fi" id="kp-name" placeholder="Abdulloh Karimov"></div>
-                  <div><label class="fl">Telefon</label><input class="fi" id="kp-phone" placeholder="+998 90 123 45 67"></div>
-                  <div style="grid-column:1 / -1"><label class="fl">Manzil / obyekt</label><input class="fi" id="kp-address" placeholder="Toshkent, Yunusobod tumani, kafé binosi"></div>
-                </div>
-              </div>
-
-              <!-- Mahsulotlar -->
-              <div class="tw">
-                <div class="th-bar">
-                  <div class="th-title">Mahsulotlar</div>
-                  <button class="btn btn-a btn-sm" onclick="kpAddItem()">+ Mahsulot qo'shish</button>
-                </div>
-                <div id="kp-items" style="padding:14px;display:flex;flex-direction:column;gap:12px"></div>
-              </div>
-
-              <!-- Qo'shimcha izoh -->
-              <div class="tw">
-                <div class="th-bar"><div class="th-title">Qo'shimcha izoh (ixtiyoriy)</div></div>
-                <div style="padding:18px">
-                  <textarea class="fi" id="kp-note" rows="3" style="resize:vertical;min-height:70px" placeholder="KP ga qo'shilishi kerak bo'lgan maxsus shartlar, chegirmalar..."></textarea>
-                </div>
-              </div>
-
-              <!-- Jami summa + Generate -->
-              <div class="tw" style="background:linear-gradient(145deg,rgba(99,102,241,.06),rgba(99,102,241,.02));border:1px solid rgba(99,102,241,.2)">
-                <div style="padding:20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
-                  <div>
-                    <div style="font-size:11px;color:var(--text3);letter-spacing:1px;text-transform:uppercase">Jami summa</div>
-                    <div style="font-family:var(--serif);font-size:28px;font-weight:700;color:var(--accent2);margin-top:4px" id="kp-total-uzs">0 so'm</div>
-                    <div style="font-size:12px;color:var(--text3);margin-top:2px" id="kp-total-usd">≈ $0</div>
-                  </div>
-                  <button class="btn btn-a" id="kp-gen-btn" onclick="kpGenerate()" style="padding:12px 28px;font-size:14px">✦ KP yaratish</button>
-                </div>
-                <div id="kp-error" style="display:none;margin:0 20px 16px;padding:10px 14px;background:rgba(248,113,113,.1);border:1px solid rgba(248,113,113,.3);border-radius:var(--r2);color:var(--danger);font-size:13px"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- PREVIEW VIEW -->
-          <div id="kp-preview-view" style="display:none">
-            <div class="tw" style="margin-bottom:16px">
-              <div style="padding:16px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
-                <div>
-                  <div style="font-family:var(--serif);font-size:15px;font-weight:700">✅ KP tayyor</div>
-                  <div style="font-size:12px;color:var(--text3);margin-top:3px" id="kp-summary"></div>
-                </div>
-                <div style="display:flex;gap:8px">
-                  <button class="btn btn-g btn-sm" onclick="kpBackToForm()">← Orqaga</button>
-                  <button class="btn btn-g btn-sm" onclick="kpDownload()">💾 HTML yuklash</button>
-                  <button class="btn btn-a btn-sm" onclick="kpPrint()">🖨 Chop etish / PDF</button>
-                </div>
-              </div>
-            </div>
-            <iframe id="kp-iframe" style="width:100%;border:1px solid var(--border2);border-radius:var(--r);background:#fff;min-height:700px"></iframe>
-          </div>
-        </div>
+        <div class="page" id="page-kp"><div id="kp-body"><div class="muted">Yuklanmoqda…</div></div></div>
 
       </div>
     </main>
@@ -1574,6 +1502,7 @@ async function startApp(user){
   if(!narxlarRols.includes(curUser.rol)){
     document.querySelector('.ni[data-page="narxlar"]')?.style.setProperty('display','none');
   }
+  if(!['Owner','Menejer','Zamershik'].includes(curUser.rol)){document.querySelector('.ni[data-page="kp"]')?.style.setProperty('display','none');}
   if(!kpiViewRols.includes(curUser.rol)){
     document.querySelector('.ni[data-page="kpi"]')?.style.setProperty('display','none');
   }
@@ -1627,7 +1556,7 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     this.classList.add('on');
     document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('on'));
     document.getElementById('page-'+p).classList.add('on');
-    const T={mijoz:'Mijozlar',kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'Kommersiya taklifi',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
+    const T={mijoz:'Mijozlar',kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'KP',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
     document.getElementById('ptitle').textContent=T[p]||p;
     const AL={mijoz:'',kun:'',kurs:'',tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
     const ab=document.getElementById('tb-add-btn');
@@ -1643,7 +1572,7 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     if(p==='moliya')renderMoliya();
     if(p==='hr')renderHR();
     if(p==='narxlar'){renderNarxTable('pergola');}
-    if(p==='kp')initKP();
+    if(window.kpRenderPage)kpRenderPage(p);
     if(p==='kpi')renderKPI();
     if(p==='marketing')initMarketing();
     if(p==='video')initVideoStudio();
@@ -3331,231 +3260,6 @@ function printShartnoma(id){
   w.document.close();
 }
 
-// ═══════════════════════════════════════
-// KOMMERSIYA TAKLIFI (KP)
-// ═══════════════════════════════════════
-const KP_PRODUCTS = ['Pergola','Giyotin','Markiza','Vintent','Zip parda','Kassetli markiza','Rolling roof','Tavan parda','Boshqa'];
-let kpItems = [];
-let kpInited = false;
-let kpHtmlCache = '';
-
-function kpGetRate(){
-  const v = parseFloat(document.getElementById('usd-rate')?.value);
-  return (v && v>0) ? v : 12500;
-}
-function initKP(){
-  if(kpInited) return;
-  kpInited = true;
-  kpItems = [{ id:Date.now(), product:'Pergola', width:'', height:'', qty:1, price:0, comment:'' }];
-  kpRenderItems();
-}
-function kpAddItem(){
-  kpItems.push({ id:Date.now()+Math.random(), product:'Markiza', width:'', height:'', qty:1, price:0, comment:'' });
-  kpRenderItems();
-}
-function kpRemoveItem(id){
-  if(kpItems.length<=1) return;
-  kpItems = kpItems.filter(it=>it.id!=id);
-  kpRenderItems();
-}
-function kpUpdateItem(id,key,val){
-  const it = kpItems.find(x=>x.id==id); if(!it) return;
-  it[key] = val;
-  kpUpdateTotals();
-}
-function kpRenderItems(){
-  const root = document.getElementById('kp-items');
-  if(!root) return;
-  root.innerHTML = kpItems.map(it=>`
-    <div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:14px 16px;position:relative">
-      ${kpItems.length>1 ? `<button onclick="kpRemoveItem('${it.id}')" style="position:absolute;top:10px;right:12px;background:none;border:none;color:var(--text3);font-size:18px;cursor:pointer;line-height:1" title="O'chirish">✕</button>` : ''}
-      <div style="display:grid;grid-template-columns:1.4fr 0.7fr 0.7fr 0.7fr 1fr;gap:10px;margin-bottom:10px">
-        <div>
-          <label class="fl">Mahsulot</label>
-          <select class="fi" onchange="kpUpdateItem('${it.id}','product',this.value)">
-            ${KP_PRODUCTS.map(p=>`<option value="${p}" ${p===it.product?'selected':''}>${p}</option>`).join('')}
-          </select>
-        </div>
-        <div>
-          <label class="fl">Eni (m)</label>
-          <input class="fi" type="number" step="0.1" placeholder="3.5" value="${it.width}" oninput="kpUpdateItem('${it.id}','width',this.value)">
-        </div>
-        <div>
-          <label class="fl">Uzunligi (m)</label>
-          <input class="fi" type="number" step="0.1" placeholder="5.0" value="${it.height}" oninput="kpUpdateItem('${it.id}','height',this.value)">
-        </div>
-        <div>
-          <label class="fl">Soni</label>
-          <input class="fi" type="number" min="1" placeholder="1" value="${it.qty}" oninput="kpUpdateItem('${it.id}','qty',this.value)">
-        </div>
-        <div>
-          <label class="fl">Narx (so'm)</label>
-          <input class="fi" type="number" min="0" step="1000" placeholder="0" value="${it.price}" oninput="kpUpdateItem('${it.id}','price',this.value)">
-        </div>
-      </div>
-      <div>
-        <label class="fl">Izoh (ixtiyoriy)</label>
-        <input class="fi" placeholder="Rang, model, qo'shimcha talablar..." value="${it.comment.replace(/"/g,'&quot;')}" oninput="kpUpdateItem('${it.id}','comment',this.value)">
-      </div>
-    </div>`).join('');
-  kpUpdateTotals();
-}
-function kpUpdateTotals(){
-  const totalUZS = kpItems.reduce((s,it)=>s+(parseFloat(it.price)||0),0);
-  const rate = kpGetRate();
-  const totalUSD = totalUZS / rate;
-  document.getElementById('kp-total-uzs').textContent = totalUZS.toLocaleString('en-US') + " so'm";
-  document.getElementById('kp-total-usd').textContent = '≈ $' + totalUSD.toLocaleString('en-US',{maximumFractionDigits:0});
-}
-function kpShowError(msg){
-  const el = document.getElementById('kp-error');
-  el.textContent = msg;
-  el.style.display = msg ? '' : 'none';
-}
-async function kpGenerate(){
-  const name = document.getElementById('kp-name').value.trim();
-  if(!name){ kpShowError('Mijoz ismini kiriting'); return; }
-  const hasInvalid = kpItems.some(it=>!it.price || parseFloat(it.price)<=0);
-  if(hasInvalid){ kpShowError('Har bir mahsulot uchun narx kiriting'); return; }
-  kpShowError('');
-
-  const btn = document.getElementById('kp-gen-btn');
-  btn.disabled = true;
-  const origText = btn.textContent;
-  btn.textContent = '⏳ Tayyorlanmoqda...';
-
-  const rate = kpGetRate();
-  const totalUZS = kpItems.reduce((s,it)=>s+(parseFloat(it.price)||0),0);
-  const totalUSD = totalUZS / rate;
-  const payload = {
-    client: {
-      name,
-      phone: document.getElementById('kp-phone').value.trim(),
-      address: document.getElementById('kp-address').value.trim(),
-      note: document.getElementById('kp-note').value.trim()
-    },
-    items: kpItems.map(it=>{
-      const w = parseFloat(it.width)||0, h = parseFloat(it.height)||0, q = parseInt(it.qty)||1;
-      const area = (w>0 && h>0) ? +(w*h*q).toFixed(2) : null;
-      const price_uzs = parseFloat(it.price)||0;
-      return {
-        product: it.product,
-        width: it.width || null,
-        height: it.height || null,
-        qty: q,
-        area,
-        price_uzs,
-        price_usd: +(price_uzs / rate).toFixed(2),
-        comment: it.comment || null
-      };
-    }),
-    total_uzs: totalUZS,
-    total_usd: +totalUSD.toFixed(2),
-    usd_rate: rate,
-    date: new Date().toLocaleDateString('uz-UZ',{year:'numeric',month:'long',day:'numeric'}),
-    kp_number: 'TT-' + Date.now().toString().slice(-6)
-  };
-
-  const systemPrompt = `Sen Tentart.uz kompaniyasining Kommersiya Taklifi (KP) tayyorlovchi yordamchisisan.
-
-KOMPANIYA:
-- Nomi: Tentart.uz
-- Brending: indigo (#6366f1) + dark theme (#0d0d17, #141420). Shrift: Syne (sarlavhalar uchun), Instrument Sans (matn).
-- Telefon: +998 99 123 45 67
-- Manzil: Toshkent, O'zbekiston
-- Veb-sayt: tentart.uz
-
-MUHIM NARX QOIDASI:
-- Narxlar kvadratga (m²) hisoblanmaydi.
-- Har bir mahsulot uchun foydalanuvchi to'g'ridan-to'g'ri JAMI narxni kiritadi (price_uzs va price_usd).
-- KP'da HECH QACHON "kvadrat narxi" yoki "X so'm/m²" yozma. Faqat mahsulot to'liq narxi va umumiy jami summa ko'rsatiladi.
-- O'lcham (width × height) va son faqat ma'lumot uchun (texnik xarakteristika).
-
-VAZIFANG:
-Foydalanuvchidan JSON ma'lumot olib, to'liq professional KP HTML hujjati yaratasan. HTML <!DOCTYPE html> bilan boshlanib, <html><head><style>...</style></head><body>...</body></html> ichiga olinadi. Print-friendly (A4) bo'lsin.
-
-KP TARKIBI:
-1. Sarlavha: Tentart.uz brandi (matn logo), sana, KP raqami
-2. Mijoz ma'lumotlari (ism majburiy; telefon/manzil agar berilgan bo'lsa)
-3. Mahsulotlar jadvali — ustunlari: №, Nomi, O'lcham (eni × uzunligi), Soni, Izoh (bor bo'lsa), Narx (so'm), Narx (USD). KVADRAT NARXI USTUNI YO'Q.
-4. Jami summa: so'm va USD (kurs bilan)
-5. To'lov shartlari: 50% oldindan, 50% montajdan keyin
-6. Kafolat: 2 yil
-7. Amal qilish muddati: 14 kun
-8. Imzo joyi: Tentart.uz vakili va Mijoz
-
-DIZAYN:
-- Asosiy rang: indigo (#6366f1), aksent: oltinrang (#a78bfa)
-- Background oq, matn qora — chop etish uchun
-- Sarlavhalar uchun Syne yoki Georgia
-- Toza, professional jadval ko'rinishi
-- A4 sahifa hajmiga moslangan
-
-Faqat JSON formatida javob ber, boshqa hech narsa yozma:
-{"kp_html": "COMPLETE_HTML_HERE", "summary": "1-2 ta jumlada qisqacha"}`;
-
-  try {
-    const resp = await fetch('/api/claude', {
-      method:'POST',
-      headers: await aiHeaders(),
-      body: JSON.stringify({
-        prompt: JSON.stringify(payload),
-        systemPrompt,
-        maxTokens: 8000,
-        model: 'claude-sonnet-4-6'
-      })
-    });
-    const data = await resp.json();
-    if(data.error) throw new Error(data.error);
-    let text = (data.text || '').trim();
-    text = text.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/```\s*$/,'').trim();
-    let parsed;
-    try { parsed = JSON.parse(text); }
-    catch(e){
-      const m = text.match(/\{[\s\S]*\}/);
-      if(m) parsed = JSON.parse(m[0]);
-      else throw new Error('Model JSON qaytarmadi');
-    }
-    if(!parsed.kp_html) throw new Error('kp_html topilmadi');
-
-    kpHtmlCache = parsed.kp_html;
-    document.getElementById('kp-summary').textContent = parsed.summary || '';
-    const ifr = document.getElementById('kp-iframe');
-    ifr.srcdoc = parsed.kp_html;
-    ifr.onload = ()=>{
-      try { const b = ifr.contentDocument?.body; if(b) ifr.style.height = (b.scrollHeight + 40) + 'px'; } catch(_){}
-    };
-    document.getElementById('kp-form-view').style.display = 'none';
-    document.getElementById('kp-preview-view').style.display = '';
-    if(typeof notif==='function') notif('✅','KP tayyor','Preview pastda');
-  } catch(e){
-    kpShowError('Xatolik: ' + (e.message||e));
-  } finally {
-    btn.disabled = false;
-    btn.textContent = origText;
-  }
-}
-function kpBackToForm(){
-  document.getElementById('kp-preview-view').style.display = 'none';
-  document.getElementById('kp-form-view').style.display = '';
-}
-function kpPrint(){
-  if(!kpHtmlCache) return;
-  const w = window.open('','_blank');
-  w.document.write(kpHtmlCache);
-  w.document.close();
-  setTimeout(()=>w.print(), 400);
-}
-function kpDownload(){
-  if(!kpHtmlCache) return;
-  const blob = new Blob([kpHtmlCache], {type:'text/html;charset=utf-8'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'KP-' + Date.now() + '.html';
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-}
 </script>
 
 <!-- v6 MODALS -->
@@ -3581,6 +3285,7 @@ function kpDownload(){
 <script src="kurs.js"></script>
 <script src="kun.js"></script>
 <script src="crm.js"></script>
+<script src="kp.js"></script>
 <script src="pergola.js"></script>
 <script>
 /* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */

@@ -1,6 +1,10 @@
 {
  "rewrites": [
   {
+   "source": "/kp/:kalit",
+   "destination": "/site/kp.html"
+  },
+  {
    "source": "/kurs",
    "destination": "/site/kurs.html"
   },
@@ -135,6 +139,27 @@
     {
      "key": "Cache-Control",
      "value": "no-cache"
+    }
+   ]
+  },
+  {
+   "source": "/kp/:kalit",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    },
+    {
+     "key": "Cache-Control",
+     "value": "no-cache, no-store, must-revalidate"
+    },
+    {
+     "key": "Referrer-Policy",
+     "value": "no-referrer"
+    },
+    {
+     "key": "X-Frame-Options",
+     "value": "DENY"
     }
    ]
   }
