@@ -16,7 +16,8 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 | `oila.html` | Oila byudjeti (shaxsiy) | `/oila` |
 | `darslik.html` | To'rt imom darsligi (shaxsiy) | `/darslik` |
 | `site/index.html` | Mijozlar sayti | tentart.uz |
-| `site/kalk.js` | Saytdagi pergola narx kalkulyatori + 3D ko'rinish (Kenan profillari) | tentart.uz `#kalk` |
+| `site/kalk.js` | Saytdagi pergola narx kalkulyatori (+ WebGL'siz telefonlar uchun zaxira chizma) | tentart.uz `#kalk` |
+| `site/pergola3d.js` + `site/three-r128.min.js` | Kalkulyatorning asosiy 3D ko'rinishi (WebGL, kerak bo'lganda yuklanadi). Ray, ko'ndalang va LED qatorlari soni `pergola.js` (BFB retsepti) bilan BIR XIL bo'lsin: birini o'zgartirsang, `RETSEPT`ni ham o'zgartir. Ustun faqat oldida (oralig'i 4 m gacha), yonda yo'q | tentart.uz `#kalk` |
 | `site/kurs.html` + `site/kurs-darslar.bin` | Gilotina kursi (ustalar uchun pullik): tizer va 1-dars ochiq, 2–18-darslar shifrlangan. **Yig'ilgan fayl, qo'lda tahrirlanmaydi** | tentart.uz `/kurs` |
 | `kurs.js` | Kurs boshqaruvi, faqat Owner: karta, narx, o'quvchi, SMS | erp.html ichida |
 | `api/kurs-sms.js` | iPhone'dan kelgan bank SMS'i → `kurs_sms_qabul` | `/api/kurs-sms` |
@@ -25,7 +26,7 @@ Build bosqichi yo'q: oddiy statik HTML + JS, Vercel'da. Backend — Supabase (`z
 
 ## Biznes qoidalari (buzma)
 - Rollar: Owner, Menejer, Zamershik, Usta, Kassir. **Ustalar va operator narxlarni ko'rmaydi** — faqat zakaz ma'lumoti.
-- Mijozlar sayti (tentart.uz) narx ko'rsatmaydi — **istisno: pergola kalkulyatori** (`site/kalk.js`, egasi 2026-11-29 so'radi): faqat montajsiz narx, Abdujabbor bergan jadval + $5, o'lcham kichik 0,5 m pog'onadan narx oladi. Telefon: +998 97 920-00-01.
+- Mijozlar sayti (tentart.uz) narx ko'rsatmaydi — **istisno: pergola kalkulyatori** (`site/kalk.js`, egasi 2026-11-29 so'radi): faqat montajsiz narx, Abdujabbor tasdiqlagan jadval + $5/m² (2026-12-31), o'lcham kichik 0,5 m pog'onadan narx oladi. Telefon: +998 97 920-00-01.
 - Buxgalteriya: "Asosiy" = pergola, "Qo'shimcha" = oyna. Xushnudning Excel tuzilmasiga mos bo'lsin.
 - "ERP'ga qo'sh" (mijoz/KP) = jonli "Zamer voronkasi" kanbani (Zamer → KP tayyor → Zakaz), eski zakazlar ro'yxati emas.
 

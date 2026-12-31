@@ -1,4 +1,5 @@
 /* Tentart — pergola narx kalkulyatori (montajsiz) va jonli 3D ko'rinish.
+   3D: asosiysi site/pergola3d.js (WebGL, kerak bo'lganda yuklanadi); shu fayldagi canvas chizma — WebGL bo'lmagan telefonlar uchun zaxira.
    Konstruksiya matoli pergola bo'yicha: stoyka 6565 (100×100), yon ray 6413 (71×150),
    old suv tarnovi 5935 (158×125), mato profili 5410 (~50 sm oraliq), mato PVC 850 g/m².
    Ranglar: karkas RAL 7016 (antratsit), mato va 5410 profillar RAL 1013 (oq-sut). Kutubxonasiz, oddiy canvas. */
@@ -8,7 +9,7 @@
   if (!root) return;
 
   // ---- Narx jadvali: "Изготовление без монтаж", $ / m². Qator = chiqishi (devordan oldinga), ustun = oldi (kengligi).
-  // Jadvaldagi narxga +$5 qo'shiladi. null = bitta modulda chiqmaydi.
+  // Jadval = montajsiz ishlab chiqarish narxi (2026-12-31 da hamma katak tekshirildi). Unga +$5/m² qo'shiladi. null = bitta modulda chiqmaydi.
   const USTUN = [3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5];            // oldi
   const QATOR = [2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9];   // chiqishi
   const N = null;
@@ -26,8 +27,8 @@
     [155, 150, 150, 145, 140, 135, 130, 130, 130, N, N, N],
     [150, 145, 145, 140, 135, 130, 125, 125, N, N, N, N],
     [150, 145, 145, 140, 130, 125, 120, N, N, N, N, N],
-    [145, 140, 145, 135, 130, 125, N, N, N, N, N, N],
-    [145, 145, 145, 135, 130, 125, N, N, N, N, N, N],
+    [145, 150, 145, 135, 130, 125, N, N, N, N, N, N],
+    [145, 150, 145, 135, 130, 125, N, N, N, N, N, N],
   ];
   const USTAMA = 5;
 
@@ -81,6 +82,8 @@
   btnO.addEventListener('click', () => { S.ochiq = !S.ochiq; A.intro = false; A.build = 1; btnUI(); kick(); });
   btnL.addEventListener('click', () => { S.led = !S.led; A.intro = false; A.build = 1; btnUI(); kick(); });
   btnUI();
+  const btnI = $('#k-ich');
+  btnI.addEventListener('click', () => { C.ich = !C.ich; C.auto = false; C.yaw = C.ich ? 0.3 : -0.62; C.pitch = C.ich ? 0 : 0.27; btnI.textContent = C.ich ? "Tashqaridan ko'rish" : "Ichkaridan ko'rish"; btnI.setAttribute('aria-pressed', C.ich); kick(); });
   $('#k-zamer').addEventListener('click', () => {
     const r = narx(S.oldi, S.chiqish), t = document.getElementById('zf-turi'), iz = document.getElementById('zf-izoh');
     if (t) t.value = 'Pergola';
@@ -89,7 +92,8 @@
 
   // ---- 3D: oddiy perspektiva + rassom algoritmi (yuzlarni uzoqdan yaqinga chizish)
   const cv = $('#k-cv'), ctx = cv.getContext('2d');
-  const C = { yaw: -0.62, pitch: 0.36, auto: true };
+  const C = { yaw: -0.62, pitch: 0.27, auto: true, ich: false };
+  let G3 = null; // WebGL ko'rinish tayyor bo'lsa — shu chizadi
   const RAL7016 = [56, 62, 66], RAL1013 = [234, 230, 202], WALL = [226, 220, 210];
   const L = norm([0.45, 0.85, 0.35]);
   function norm(v) { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); }
@@ -113,13 +117,9 @@
     const kP = ease(cl(A.build / 0.32)), kF = ease(cl((A.build - 0.26) / 0.28)), lift = (1 - kF) * 1.6;
     const hF = hF0 * kP;
     const F = [];
-    // Stoykalar 100×100 (6565). Qoida (Abdujabbor): stoykalar orasi 4 m gacha bo'ladi, 4 m dan oshsa oraliqqa stoyka qo'shiladi.
-    const ORALIQ = 4, nx = Math.max(1, Math.ceil(W / ORALIQ - 1e-9)), nz = Math.max(1, Math.ceil(D / ORALIQ - 1e-9));
+    // Stoykalar 100×100 (6565). Qoida (Abdujabbor): stoykalar orasi 4 m gacha bo'ladi, 4 m dan oshsa oraliqqa stoyka qo'shiladi. Faqat oldida: yon tomonga ustun qo'yilmaydi (2026-12-31).
+    const ORALIQ = 4, nx = Math.max(1, Math.ceil(W / ORALIQ - 1e-9));
     for (let i = 0; i <= nx; i++) { const x = ((W - 0.1) * i) / nx; box(F, x, 0, D - 0.1, x + 0.1, hF, D, RAL7016); }   // old tomon
-    for (let j = 1; j < nz; j++) {                                                                                         // yon tomonlar (chiqishi 4 m dan oshsa)
-      const z = (D * j) / nz - 0.05, yb = hB + 0.12 + (hF + 0.125 - hB - 0.12) * (z / D) - 0.15;
-      [0, W - 0.1].forEach((x) => box(F, x, 0, z, x + 0.1, yb * kP, z + 0.1, RAL7016));
-    }
     if (kF <= 0.001) return { F, W, D, hB };
     // Old suv tarnovi 158×125 (5935)
     box(F, -0.02, hF0 + lift, D - 0.158, W + 0.02, hF0 + 0.125 + lift, D + 0.01, RAL7016);
@@ -148,10 +148,11 @@
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     const r = cv.getBoundingClientRect(); VW = r.width; VH = r.height;
-    cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); draw();
+    if (G3) G3.olcham(); else { cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR); } draw();
   }
   function draw() {
     if (!VW) return;
+    if (G3) { G3.chiz(); return; }
     const { F, W, D, hB } = scene();
     const tgt = [W / 2, 1.15, D / 2 + 0.3], R = Math.max(W, D, 3) * 1.65 + 2.6;
     const cy = Math.cos(C.yaw), sy = Math.sin(C.yaw), cp = Math.cos(C.pitch), sp = Math.sin(C.pitch);
@@ -223,7 +224,7 @@
   cv.addEventListener('pointermove', (e) => {
     if (!drag) return;
     C.yaw = Math.max(-1.35, Math.min(1.35, drag.yaw - (e.clientX - drag.x) * 0.008));
-    C.pitch = Math.max(0.08, Math.min(1.05, drag.pitch + (e.clientY - drag.y) * 0.006)); draw();
+    C.pitch = Math.max(C.ich ? -0.6 : -0.05, Math.min(1.05, drag.pitch + (e.clientY - drag.y) * 0.006)); draw();
   });
   ['pointerup', 'pointercancel'].forEach((ev) => cv.addEventListener(ev, () => { drag = null; }));
   // Ko'rinishga kirganda sekin aylanadi, foydalanuvchi tegsa to'xtaydi
@@ -246,7 +247,7 @@
       const step = (k, tgt, sp) => { const d = tgt - A[k]; if (Math.abs(d) > 0.002) { A[k] += Math.sign(d) * Math.min(Math.abs(d), dt * sp); ch = true; } else if (A[k] !== tgt) { A[k] = tgt; ch = true; } };
       step('open', S.ochiq ? 1 : 0, 0.55); step('led', S.led ? 1 : 0, 1.6);
     }
-    if (vis && C.auto && !reduce) { if (!t0) t0 = t; C.yaw = -0.62 + Math.sin((t - t0) / 5200) * 0.42; ch = true; }
+    if (vis && C.auto && !reduce) { if (!t0) t0 = t; C.yaw = -0.62 + Math.sin((t - t0) / 5200) * 0.36; ch = true; }
     if (ch || moving) { draw(); moving = false; }
     requestAnimationFrame(tick);
   }
@@ -254,7 +255,22 @@
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { if (es[0].isIntersecting) startIntro(); }, { threshold: 0.35 }).observe(cv);
   else { A.build = 1; A.open = 1; A.led = 1; }
   requestAnimationFrame(tick);
-  addEventListener('resize', resize);
+  // WebGL 3D: bo'limga yaqinlashganda yuklanadi (sahifa ochilishini sekinlatmaydi). Ishlamasa — zaxira chizma qoladi.
+  const yukla = (src) => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  let boshlandi = false;
+  function gl() {
+    if (boshlandi) return; boshlandi = true;
+    yukla('/site/three-r128.min.js').then(() => yukla('/site/pergola3d.js')).then(() => {
+      const c = document.createElement('canvas'); c.className = 'k-gl'; c.setAttribute('aria-hidden', 'true'); cv.after(c);
+      try {
+        const g = window.Pergola3D(c, S, A, C); g.olcham(); g.chiz();
+        c.addEventListener('webglcontextlost', () => { G3 = null; c.remove(); root.querySelectorAll('.k-olcham').forEach((x) => x.remove()); btnI.hidden = true; C.ich = false; resize(); });
+        G3 = g; window.__k3d = g; btnI.hidden = false; kick();
+      } catch (e) { c.remove(); root.querySelectorAll('.k-olcham').forEach((x) => x.remove()); }
+    }).catch(() => {});
+  }
+  if ('IntersectionObserver' in window) { const o = new IntersectionObserver((es) => { if (es[0].isIntersecting) { o.disconnect(); gl(); } }, { rootMargin: '500px' }), boshla = () => setTimeout(() => o.observe(cv), 300); if (document.readyState === 'complete') boshla(); else addEventListener('load', boshla); } else gl();
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(cv.parentNode); else addEventListener('resize', resize);
   resize(); hisob();
   window.__tentartNarx = narx; // tekshiruv uchun
 })();

@@ -275,13 +275,16 @@ html.lenis,html.lenis body{height:auto}
 .kalk-3d{position:relative;min-height:440px;background:var(--ink-2)}
 .kalk-3d canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
 .kalk-3d canvas:active{cursor:grabbing}
-.k-hint{position:absolute;left:14px;bottom:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9A96E;pointer-events:none}
+.kalk-3d canvas.k-gl{pointer-events:none}
+.k-olcham{position:absolute;left:0;top:0;padding:5px 9px;background:rgba(26,26,26,.88);color:#F5F0E8;font:700 13px/1.1 var(--sans);white-space:nowrap;pointer-events:none;transition:opacity .2s}
+.k-hint{z-index:1;background:rgba(26,26,26,.82);padding:7px 10px;position:absolute;left:12px;bottom:12px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#C9A96E;pointer-events:none}
 .kalk-box{background:var(--paper);color:var(--text);padding:clamp(22px,3vw,36px);display:flex;flex-direction:column;gap:18px}
 .kalk-box input:not([type]),.kalk-box input[inputmode]{font:700 28px/1 var(--sans);padding:12px 14px;border:1px solid #D9CFBE;background:#fff;color:var(--text);width:100%}
 .kalk-box input[type=range]{width:100%;accent-color:var(--gold-ink)}
 .k-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .k-tg{min-height:48px;font:700 15px/1 var(--sans);border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:background .25s,color .25s}
 .k-tg[aria-pressed=true]{background:var(--ink);color:var(--on-ink)}
+.k-keng{grid-column:1/-1}.k-tg[hidden]{display:none}
 .k-tg:active{transform:scale(.97)}
 .k-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E8E0D2;font-size:15px}
 .k-row b{text-align:right}
@@ -358,7 +361,7 @@ html.lenis,html.lenis body{height:auto}
           <input id="k-chiqish" inputmode="decimal" autocomplete="off" value="4">
           <input id="k-chiqish-r" type="range" min="1.5" max="9" step="0.05" value="4" aria-label="Chiqishi, metr">
         </label>
-        <div class="k-btns"><button type="button" class="k-tg" id="k-ochiq" aria-pressed="true">Yopish</button><button type="button" class="k-tg" id="k-led" aria-pressed="true">LED o'chirish</button></div>
+        <div class="k-btns"><button type="button" class="k-tg" id="k-ochiq" aria-pressed="true">Yopish</button><button type="button" class="k-tg" id="k-led" aria-pressed="true">LED o'chirish</button><button type="button" class="k-tg k-keng" id="k-ich" aria-pressed="false" hidden>Ichkaridan ko'rish</button></div>
         <div id="k-natija" aria-live="polite"></div>
         <a href="#zamer" class="btn" id="k-zamer">Shu o'lcham bilan zamerga yozilish</a>
       </div>
