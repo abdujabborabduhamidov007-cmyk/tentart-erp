@@ -421,6 +421,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         </div>
         <div class="sb-sec" id="sb-bux">
           <div class="sb-sec-t">Buxgalteriya</div>
+          <div class="ni" data-page="pul" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 5h16v14H4z"/><path d="M8 12l3 3 5-6"/></svg></span>Pul nazorati</div>
           <div class="ni" data-page="obyekt" role="button" tabindex="0"><span class="ni-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="1.5"/><rect x="13" y="4" width="8" height="7" rx="1.5"/><rect x="3" y="13" width="8" height="7" rx="1.5"/><rect x="13" y="13" width="8" height="7" rx="1.5"/></svg></span>Obyekt pasporti</div>
           <div class="ni ni-more" id="bux-more-t" role="button" tabindex="0" style="opacity:.6;font-size:12px" onclick="buxMore()"><span class="ni-ic"></span>Boshqa hisobotlar ▸</div>
           <div id="bux-more" style="display:none">
@@ -1207,6 +1208,7 @@ textarea.fi{resize:vertical;min-height:80px;}
         </div>
 
         <!-- KOMMERSIYA TAKLIFI -->
+        <div class="page" id="page-pul"><div id="pul-body"><div class="muted">Yuklanmoqda…</div></div></div>
         <div class="page" id="page-kp"><div id="kp-body"><div class="muted">Yuklanmoqda…</div></div></div>
 
       </div>
@@ -1556,9 +1558,9 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     this.classList.add('on');
     document.querySelectorAll('.page').forEach(pg=>pg.classList.remove('on'));
     document.getElementById('page-'+p).classList.add('on');
-    const T={mijoz:'Mijozlar',kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'KP',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
+    const T={pul:'Pul nazorati',mijoz:'Mijozlar',kun:curUser?.rol==='Owner'?'Jamoa kuni':'Mening kunim',kurs:'Gilotina kursi',tz:'Tentart zakazlari — BFB hisobi va monitoring',obyekt:'Obyekt pasporti',panel:'Boshqaruv paneli',tahlil:'Reja va tahlil',ishhaqqi:'Ish haqqi',ishlar:'Ishlar — zakaz foydasi',ph:'Pul harakati',qoldiq:'Qoldiq — hamyonlar',sayt:'tentart.uz sayti',bosh:'Bosh panel',voronka:'Zamer voronkasi',kassa:'Kassa',jamoa:'Jamoa va davomat',dashboard:'Zakaz statistikasi',zakazlar:'Zakazlar',kanban:'Kanban',crm:'CRM — lidlar',moliya:'Moliya',hr:'Xodimlar kartasi',narxlar:'Narxlar bazasi',kp:'KP',kpi:'KPI va savdo',marketing:'Marketing AI',video:'Video Studio'};
     document.getElementById('ptitle').textContent=T[p]||p;
-    const AL={mijoz:'',kun:'',kurs:'',tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
+    const AL={pul:'',mijoz:'',kun:'',kurs:'',tz:'',obyekt:'',panel:'',tahlil:'',ishhaqqi:'',ishlar:'',ph:'',qoldiq:'',sayt:'',bosh:'+ Yangi zakaz',voronka:'+ Yangi zamer',kassa:'',jamoa:'',zakazlar:'+ Yangi zakaz',crm:'+ Yangi lid',hr:'+ Xodim',moliya:'+ Xarajat',kanban:'',dashboard:'+ Yangi zakaz',narxlar:'',kp:'',kpi:'',marketing:'',video:''};
     const ab=document.getElementById('tb-add-btn');
     ab.textContent=AL[p]||'+ Yangi zakaz';ab.style.display=AL[p]===''?'none':'';
     if(document.body.classList.contains('narxsiz')&&p!=='voronka')ab.style.display='none';
@@ -1573,6 +1575,7 @@ document.querySelectorAll('.ni[data-page]').forEach(el=>{
     if(p==='hr')renderHR();
     if(p==='narxlar'){renderNarxTable('pergola');}
     if(window.kpRenderPage)kpRenderPage(p);
+    if(window.pulRenderPage)pulRenderPage(p);
     if(p==='kpi')renderKPI();
     if(p==='marketing')initMarketing();
     if(p==='video')initVideoStudio();
@@ -3286,6 +3289,7 @@ function printShartnoma(id){
 <script src="kun.js"></script>
 <script src="crm.js"></script>
 <script src="kp.js"></script>
+<script src="pul.js"></script>
 <script src="pergola.js"></script>
 <script>
 /* Buxgalteriya: egasiga faqat "Obyekt pasporti" ko'rinadi; qolgan (Excel'ni takrorlaydigan) hisobotlar yig'ilgan. */

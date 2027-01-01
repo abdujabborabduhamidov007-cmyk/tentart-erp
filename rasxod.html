@@ -168,6 +168,15 @@ body.ro .wr{display:none!important}
 .banner{background:#F6E2DD;border:1px solid #E7BFB5;border-radius:16px;padding:12px 14px;margin-top:12px;font-size:13.5px;color:var(--danger);font-weight:600}
 .tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:6px;background:var(--bg3);color:var(--text2);margin-left:4px;vertical-align:1px}
 
+/* kassa */
+.ks-k{background:var(--ink);color:#F5F0E8;border:0}.ks-k .ct{color:#fff}.ks-k .cs{color:#D9CFBD}
+.ks-r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--border);font-size:15px}.ks-r b{white-space:nowrap}
+.ks-i{font-size:21px!important;font-weight:800;min-height:54px}
+.ks-f{min-height:22px;margin-top:6px;font-size:14px;font-weight:700}
+.ks-n{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg2);border:1.5px solid var(--gold);border-radius:16px;padding:12px 14px;margin-top:12px;color:var(--ink)}
+.ks-n div{flex:1;min-width:0;font-size:13px;color:var(--text2)}.ks-n b{display:block;font-size:15.5px;color:var(--ink)}.ks-n span{background:var(--gold);border-radius:11px;padding:11px 14px;font-weight:800;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
 /* sheet */
 .ov{position:fixed;inset:0;background:rgba(26,26,26,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:100%;max-width:540px;background:var(--bg2);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + var(--safe-b))}
@@ -259,6 +268,7 @@ body.ro .wr{display:none!important}
     <div class="tabs">
       <div class="seg" role="tablist">
         <button data-t="nazorat" id="t-naz" class="hide" onclick="setTab('nazorat')">Nazorat</button>
+        <button data-t="kassa" id="t-kas" onclick="setTab('kassa')">Kassa</button>
         <button data-t="obyekt" onclick="setTab('obyekt')">Obyektlar</button>
         <button data-t="ishga_oid" onclick="setTab('ishga_oid')">Ishga oid</button>
         <button data-t="shaxsiy" id="t-sh" onclick="setTab('shaxsiy')">Shaxsiy</button>
@@ -268,7 +278,7 @@ body.ro .wr{display:none!important}
       </div>
     </div>
     <main id="main"></main>
-    <div class="card">
+    <div class="card" id="ai-card">
       <div class="ct">AI tahlil</div>
       <div class="cs">Tanlangan bo'lim va davr bo'yicha xarajatlarni tahlil qiladi.</div>
       <button class="btn ghost full mt" id="ai-b" onclick="runAI()">Tahlil qilish</button>
@@ -375,7 +385,7 @@ async function start(user){
     $('vs').value=S.view;$('viewsel').classList.remove('hide');
   }
   if(boss())S.tab='nazorat';
-  try{const t=localStorage.getItem('rx_tab');if(t&&(C[t]||(t==='nazorat'&&boss())))S.tab=t;}catch(e){}
+  try{const t=localStorage.getItem('rx_tab');if(t&&(C[t]||t==='kassa'||(t==='nazorat'&&boss())))S.tab=t;}catch(e){}
   $('login').classList.add('hide');$('app').classList.remove('hide');
   $('gcv').innerHTML=convForm('gc');
   ['gi-d','gg-d'].forEach(i=>$(i).value=today());
@@ -396,6 +406,8 @@ async function load(){
     f(db.from('rasxod_ishchilar').select('*')).order('ism'),
     db.from('rasxod_sozlama').select('*').eq('egasi',v).maybeSingle()]);
   if(y.error){toast('Xatolik: '+y.error.message);return;}
+  S.K=null;if(v===S.user.id){const k=await db.rpc('kassa_holat');S.K=k.error?null:k.data;S.Kx=k.error?k.error.message:'';}
+  $('t-kas').classList.toggle('hide',v!==S.user.id);if(v!==S.user.id&&S.tab==='kassa')S.tab='obyekt';
   S.ALL=(y.data||[]).map(r=>({...r,summa:+r.summa}));S.AO=o.data||[];S.AI=i.data||[];
   S.Y=S.ALL.filter(r=>r.egasi===v);S.O=S.AO.filter(r=>r.egasi===v);S.I=(()=>{const m=new Map();S.AI.forEach(w=>{const k=String(w.ism).trim().toLowerCase();if(!m.has(k)||w.turi)m.set(k,w);});return [...m.values()].sort((a,b)=>a.ism.localeCompare(b.ism));})();S.soz=s.data||null;
   const hideSh=S.prof.rol==='Kassir'&&v!==S.user.id;
@@ -432,9 +444,11 @@ const fU=n=>{const v=Math.round((+n||0)*100)/100;return (v<0?'−':'')+'$'+fmt(M
 const fV=r=>isUsd(r)?fU(r.summa):fmt(r.summa);
 const xarajat=r=>r.tur==='chiqim'&&r.kategoriya!=='konvertatsiya';
 function wallet(rows,v){return rows.reduce((s,r)=>{if((r.valyuta||'uzs')!==v||hisobOnly(r))return s;if(r.tur==='kirim'&&r.bolim==='umumiy')return s+r.summa;if(r.tur==='chiqim')return s-r.summa;return s;},0);}
+// kassa sanog'i boshlangan bo'lsa, qoldiq sanoqdan keyingi hisobdan olinadi (bazada hisoblanadi)
+const avU=()=>S.K&&S.K.hamyon?+S.K.hamyon.usd.kerak:wallet(S.Y||[],'usd');
 const VS={gi:'uzs',gg:'uzs'};
 function vSw(p,v){VS[p]=v;$(p+'-v-uzs').classList.toggle('on',v==='uzs');$(p+'-v-usd').classList.toggle('on',v==='usd');$(p+'-sl').textContent=v==='usd'?'Summa ($)':"Summa (so'm)";$(p+'-s').placeholder=v==='usd'?'1000':(p==='gi'?'5000000':'3000000');$(p+'-ptw').classList.toggle('hide',v==='usd');$(p+'-vh')&&$(p+'-vh').classList.toggle('hide',v!=='usd');}
-function cvAvail(){const u=wallet(S.Y,'usd');$('gcv-av').innerHTML=`Dollar hamyonda: <b>${fU(u)}</b> — almashtirilgan dollar shu yerdan ayriladi, so'm hamyonga qo'shiladi.`;}
+function cvAvail(){const u=avU();$('gcv-av').innerHTML=`Dollar hamyonda: <b>${fU(u)}</b> — almashtirilgan dollar shu yerdan ayriladi, so'm hamyonga qo'shiladi.`;}
 const fM=n=>Math.abs(n)>=1e6?(n/1e6).toFixed(1).replace('.',',')+' mln':fmt(n);
 
 // ── formalar ──
@@ -445,13 +459,46 @@ const usulSel=id=>`<select class="f" id="${id}"><option value="naqd">Naqd</optio
 let GS=1;function gsSw(n){GS=n;$('gs-1').classList.toggle('on',n===1);$('gs-2').classList.toggle('on',n===2);$('gs-kim').classList.toggle('hide',n!==2);}
 async function pulBer(){
   const kim=$('gg-k').value,s=val('gg-s');if(!kim){toast('Kimga berishni tanlang');return;}if(s<=0){toast('Summani kiriting');return;}
-  const gv=VS.gg;
+  const qq=await qoriq({summa:s,valyuta:VS.gg,tur:'chiqim',otkazma:true,kim,usul:$('gg-pt').value,izoh:$('gg-i').value.trim()||null,sana:$('gg-d').value||today()});if(!qq)return;
+  const gv=qq.valyuta;
   if(!(await ask(`${pNom(kim)}ga ${gv==='usd'?fU(s):fmt(s)+" so'm"} berildi deb yozilsinmi?`)))return;
-  const {error}=await db.rpc('pul_otkazish',{p_kimdan:S.user.id,p_kimga:kim,p_summa:s,p_usul:gv==='usd'?'naqd':$('gg-pt').value,p_izoh:$('gg-i').value.trim()||null,p_sana:$('gg-d').value||today(),p_valyuta:gv});
+  const {error}=await db.rpc('pul_otkazish',{p_kimdan:S.user.id,p_kimga:kim,p_summa:s,p_usul:qq.usul||'naqd',p_izoh:qq.izoh||null,p_sana:$('gg-d').value||today(),p_valyuta:gv});
   if(error){toast('Saqlanmadi: '+error.message);return;}
   hap();toast('Berildi — '+pNom(kim)+' daftariga tushdi');$('gg-s').value='';$('gg-i').value='';await load();
 }
 function cvPrev(p){const u=val(p+'-u'),k=val(p+'-k'),c=val(p+'-c');if(!u||!k){$(p+'-pv').textContent='Dollar va kursni kiriting';return;}const g=u*k,cs=g*c/100;$(p+'-pv').innerHTML=`${fmt(u)}$ × ${fmt(k)} = ${fmt(g)} so'm · komissiya ${fmt(cs)} · <b>sof: ${fmt(g-cs)} so'm</b>`;}
+
+// ── Xato summani ushlash: saqlashdan OLDIN so'raydi ──
+const KUTISH={};
+function qor(nom,matn,t1,t2,sababKerak){return new Promise(ok=>{KUTISH.ok=ok;KUTISH.sk=sababKerak;
+  sheet(`<div class="ct">${esc(nom)}</div><div style="margin-top:8px;font-size:15.5px;line-height:1.5">${matn}</div>
+  <button class="btn full mt" onclick="qorJ(1)">${esc(t1)}</button>
+  ${sababKerak?`<label class="lab mt" for="qs">Yo'q bo'lsa, sababini yozing</label><input class="f" id="qs" placeholder="masalan: mijozdan avans, 4×6 pergola">`:''}
+  <button class="btn ghost full mt" onclick="qorJ(2)">${esc(t2)}</button><button class="link" style="display:block;margin:16px auto 0;min-height:44px" onclick="qorJ(0)">Saqlamaslik</button>`);});}
+function qorJ(n){let iz='';if(n===2&&KUTISH.sk){iz=$('qs').value.trim();if(iz.length<3){toast('Sababini yozing');$('qs').focus();return;}}
+  const ok=KUTISH.ok;KUTISH.ok=null;closeSheet();ok&&ok({n,iz});}
+const SON=(s,v)=>v==='usd'?`<b>${fmt(s)} dollar</b>`:`<b>${fmt(s)} so'm</b>`;
+// q: {summa, valyuta, tur, izoh, sana, usul, kategoriya, obyekt_id, ishchi_id} -> tuzatilgan q yoki null
+async function qoriq(q){
+  q={...q,valyuta:q.valyuta||'uzs'};
+  if(q.valyuta==='usd'&&q.summa>=10000){
+    const k=lastKurs()||12000;const a=await qor("Bu so'm emasmi?",`Siz ${SON(q.summa,'usd')} yozdingiz. So'm bo'lsa, bu taxminan ${fU(q.summa/k)}.`,"So'mga o'zgartirish","Yo'q, dollar",true);
+    if(!a.n)return null;if(a.n===1)q.valyuta='uzs';else q.izoh=[q.izoh,a.iz].filter(Boolean).join(' · ');
+  }else if(q.valyuta==='uzs'&&q.summa<1000){
+    const a=await qor('Bu dollar emasmi?',`Siz ${SON(q.summa,'uzs')} yozdingiz. Juda kam summa.`,"Dollarga o'zgartirish","Yo'q, so'm",false);
+    if(!a.n)return null;if(a.n===1)q.valyuta='usd';
+  }
+  if(q.valyuta==='usd')q.usul='naqd';
+  const bir=(a,b)=>(a??'')===(b??'');
+  const t=S.Y.find(r=>r.sana===q.sana&&r.tur===q.tur&&r.summa===q.summa&&bir(r.valyuta||'uzs',q.valyuta)&&(q.otkazma?r.kategoriya==='otkazma'&&r.kontragent===q.kim:bir(r.kategoriya,q.kategoriya)&&bir(r.obyekt_id,q.obyekt_id)&&bir(r.ishchi_id,q.ishchi_id)&&bir(r.izoh,q.izoh)));
+  if(t&&!(await ask(`Aynan shunday yozuv ${kunNom(q.sana).toLowerCase()} bor: ${fV(t)}${t.izoh?' ('+t.izoh+')':''}. Yana bir marta yozilsinmi?`)))return null;
+  const H=S.K&&S.K.hamyon,hisob=q.bolim==='obyekt'&&q.kategoriya==='usta';
+  if(q.tur==='chiqim'&&!hisob){
+    const h=q.valyuta==='usd'?'usd':q.usul==='karta'?'karta':'naqd';const bor=H?+H[h].kerak:h==='usd'?avU():null;
+    if(bor!==null&&q.summa>bor+0.001&&!(await ask(`${{naqd:"Naqd so'mda",karta:'Kartada',usd:'Dollarda'}[h]} ${h==='usd'?fU(bor):(bor<0?'−':'')+fmt(Math.abs(bor))+" so'm"} bor, siz ${h==='usd'?fU(q.summa):fmt(q.summa)+" so'm"} chiqaryapsiz. Baribir saqlansinmi?`)))return null;
+  }
+  return q;
+}
 
 async function ins(row){
   const {error}=await db.from('rasxod_yozuvlar').insert({...row,manba:manba()});
@@ -463,12 +510,14 @@ async function addKirim(bolim,p){
   if(bolim==='obyekt'&&!S.obj){toast('Avval obyekt tanlang');return;}
   if(p==='gi'&&GS===2){
     const kim=$('gi-k').value;if(!kim){toast('Kimdan olganingizni tanlang');return;}
-    const {error}=await db.rpc('pul_otkazish',{p_kimdan:kim,p_kimga:S.user.id,p_summa:s,p_usul:VS.gi==='usd'?'naqd':$('gi-pt').value,p_izoh:$('gi-i').value.trim()||null,p_sana:$('gi-d').value||today(),p_valyuta:VS.gi});
+    const qq=await qoriq({summa:s,valyuta:VS.gi,tur:'kirim',otkazma:true,kim,usul:$('gi-pt').value,izoh:$('gi-i').value.trim()||null,sana:$('gi-d').value||today()});if(!qq)return;
+    const {error}=await db.rpc('pul_otkazish',{p_kimdan:kim,p_kimga:S.user.id,p_summa:s,p_usul:qq.usul||'naqd',p_izoh:qq.izoh||null,p_sana:qq.sana,p_valyuta:qq.valyuta});
     if(error){toast('Saqlanmadi: '+error.message);return;}
     hap();toast('Saqlandi');$('gi-s').value='';$('gi-i').value='';await load();return;
   }
   const kv=p==='gi'?VS.gi:'uzs';
-  const ok=await ins({bolim,tur:'kirim',kategoriya:'prixod',summa:s,valyuta:kv,izoh:$(p+'-i')?.value.trim()||null,sana:$(p+'-d')?.value||today(),obyekt_id:bolim==='obyekt'?S.obj:null,usul:kv==='usd'?'naqd':($(p+'-pt')?.value||'naqd')});
+  const qq=await qoriq({bolim,tur:'kirim',kategoriya:'prixod',summa:s,valyuta:kv,izoh:$(p+'-i')?.value.trim()||null,sana:$(p+'-d')?.value||today(),obyekt_id:bolim==='obyekt'?S.obj:null,usul:kv==='usd'?'naqd':($(p+'-pt')?.value||'naqd')});if(!qq)return;
+  const ok=await ins(qq);
   if(ok){$(p+'-s').value='';if($(p+'-i'))$(p+'-i').value='';}
 }
 async function addConv(bolim,p){
@@ -477,7 +526,7 @@ async function addConv(bolim,p){
   if(bolim==='obyekt'&&!S.obj){toast('Avval obyekt tanlang');return;}
   const net=u*k*(1-c/100);
   if(bolim==='umumiy'){
-    const av=wallet(S.Y,'usd');
+    const av=avU();
     if(u>av+0.001&&!(await ask(`Dollar hamyonda ${fU(av)} bor, siz ${fU(u)} almashtiryapsiz. Baribir saqlansinmi?`)))return;
     const {error}=await db.rpc('valyuta_almashtirish',{p_usd:u,p_kurs:k,p_komissiya:c||0,p_usul:$(p+'-pt')?.value||'naqd',p_sana:$(p+'-d').value||today()});
     if(error){toast('Saqlanmadi: '+error.message);return;}
@@ -491,7 +540,6 @@ async function addChiqim(bolim){
   const usd=CUR[bolim]==='usd',uu=val(p+'-u'),uk=val(p+'-uk');
   if(usd&&uu<=0){toast('Dollar summasini kiriting');return;}
   const s=usd?Math.round(uu*100)/100:val(p+'-s');
-  if(usd){const av=wallet(S.Y,'usd');if(uu>av+0.001&&!(await ask(`Dollar hamyonda ${fU(av)} bor, xarajat ${fU(uu)}. Baribir saqlansinmi?`)))return;}
   if(s<=0){toast('Summani kiriting');return;}
   let k=$(p+'-k')?$(p+'-k').value:'';
   if(bolim==='ishga_oid')k=S.ishKat;
@@ -503,14 +551,15 @@ async function addChiqim(bolim){
   const ishN=ish?(S.AI.find(w=>w.id===ish)||{}).ism:'';
   const row={bolim,tur:'chiqim',kategoriya:k,summa:s,izoh:iz||(ishN?cat(bolim,k).l+' — '+ishN:null),sana:(usd?$(p+'-ud'):$(p+'-d')).value||today(),obyekt_id:bolim==='obyekt'?S.obj:null,ishchi_id:ish,usul:$(p+'-pt')?.value||'naqd'};
   if(usd){row.valyuta='usd';row.usul='naqd';}
-  const ok=await ins(row);
+  const qq=await qoriq(row);if(!qq)return;
+  const ok=await ins(qq);
   if(ok){$(p+'-s').value='';$(p+'-u').value='';$(p+'-i').value='';if($(p+'-k'))$(p+'-k').value='';autoHint(bolim);}
 }
 const CUR={};
 function lastKurs(){const k=S.Y.filter(r=>+r.kurs>0).sort((a,b)=>String(b.sana).localeCompare(String(a.sana))||b.id-a.id)[0];if(k)return +k.kurs;try{return +localStorage.getItem('rx-kurs')||null;}catch(e){return null;}}
 function curSw(b,c){CUR[b]=c;const u=c==='usd';$('c-'+b+'-uzs').classList.toggle('hide',u);$('c-'+b+'-usd').classList.toggle('hide',!u);
   const pl=$('c-'+b+'-uzs').previousElementSibling.querySelectorAll('.pill');pl[0].classList.toggle('on',!u);pl[1].classList.toggle('on',u);if(u)cuPrev(b);}
-function cuPrev(b){const av=S.Y?wallet(S.Y,'usd'):0;$('c-'+b+'-upv').innerHTML=`<b>Dollar hamyondan</b> dollar bo'lib ayriladi (hozir ${fU(av)}) — so'mga aylantirilmaydi`;}
+function cuPrev(b){const av=S.Y?avU():0;$('c-'+b+'-upv').innerHTML=`<b>Dollar hamyondan</b> dollar bo'lib ayriladi (hozir ${fU(av)}) — so'mga aylantirilmaydi`;}
 function autoHint(b){const p='c-'+b;const el=$(p+'-ah');if(!el)return;const sel=$(p+'-k')?.value;const k=sel||(b==='ishga_oid'?S.ishKat:detect(b,$(p+'-i').value));el.innerHTML=sel?'':`Toifa avtomatik: <b>${esc(cat(b,k).l)}</b>`;
   const wb=$(p+'-wb');if(wb){const need=b==='ishga_oid'?ISHCHILI.includes(S.ishKat):['usta','abed'].includes(k);wb.classList.toggle('hide',!need);}}
 function chiqimForm(b,ph){
@@ -537,7 +586,7 @@ function items(arr,b,opt={}){
       const w=r.ishchi_id?(S.AI.find(x=>x.id===r.ishchi_id)||{}).ism:'';
       const o=opt.obj&&r.obyekt_id?(S.AO.find(x=>x.id===r.obyekt_id)||{}).nom:'';
       const t=rowTitle(r,c);
-      return `<div class="it"><span class="it-dot" style="background:${c.c}"></span><div class="it-m"><div class="it-t">${esc(t)}</div><div class="it-s">${esc(c.l)}${w?' · '+esc(w):''}${o?' · '+esc(o):''}${r.tur==='chiqim'&&+r.usd>0&&!isUsd(r)?' · '+fmt(r.usd)+'$ × '+fmt(r.kurs):''}${isUsd(r)?'<span class="vtag">$ hamyon</span>':''}${r.usul==='karta'?' · karta':''}${r.manba==='miniapp'?'<span class="tag">TG</span>':''}${hisobOnly(r)?'<span class="tag">hisob · kassaga tegmaydi</span>':''}${tqBadge(r)}</div>${r.tasdiq==='savol'?`<div class="it-q">Savol: ${esc(r.tasdiq_izoh||'tekshirib qayta yozing')}</div>`:''}</div><div class="it-v num ${r.tur==='kirim'?'in':''}" ${hisobOnly(r)?'style="opacity:.55"':''}>${hisobOnly(r)?'':r.tur==='kirim'?'+':'−'}${fV(r)}</div><div class="it-a wr">${r.kategoriya==='otkazma'||r.juft_id?'':`<button onclick="editRow(${r.id})" aria-label="Tahrirlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`}<button onclick="delRow(${r.id})" aria-label="O'chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></div>`;}).join('');
+      return `<div class="it"><span class="it-dot" style="background:${c.c}"></span><div class="it-m"><div class="it-t">${esc(t)}</div><div class="it-s">${esc(c.l)}${w?' · '+esc(w):''}${o?' · '+esc(o):''}${r.tur==='chiqim'&&+r.usd>0&&!isUsd(r)?' · '+fmt(r.usd)+'$ × '+fmt(r.kurs):''}${isUsd(r)?'<span class="vtag">$ hamyon</span>':''}${r.usul==='karta'?' · karta':''}${r.manba==='miniapp'?'<span class="tag">TG</span>':''}${kech(r)?'<span class="tag">keyin yozilgan</span>':''}${hisobOnly(r)?'<span class="tag">hisob · kassaga tegmaydi</span>':''}${tqBadge(r)}</div>${r.tasdiq==='savol'?`<div class="it-q">Savol: ${esc(r.tasdiq_izoh||'tekshirib qayta yozing')}</div>`:''}</div><div class="it-v num ${r.tur==='kirim'?'in':''}" ${hisobOnly(r)?'style="opacity:.55"':''}>${hisobOnly(r)?'':r.tur==='kirim'?'+':'−'}${fV(r)}</div><div class="it-a wr">${r.kategoriya==='otkazma'||r.juft_id?'':`<button onclick="editRow(${r.id})" aria-label="Tahrirlash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></button>`}<button onclick="delRow(${r.id})" aria-label="O'chirish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg></button></div></div>`;}).join('');
   }).join('');
 }
 function rowCat(r){
@@ -549,6 +598,7 @@ function rowTitle(r,c){
   if(r.kategoriya==='otkazma'){const k=pNom(r.kontragent);return (r.tur==='kirim'?k+'dan olindi':k+'ga berildi')+(r.izoh?' — '+r.izoh:'');}
   return r.izoh||c.l;
 }
+const kech=r=>r.created_at&&new Date(r.created_at)-new Date(r.sana+'T00:00:00+05:00')>2*864e5;
 function tqBadge(r){
   if(r.bolim==='shaxsiy')return '';
   if(r.tasdiq==='tasdiqlandi')return '<span class="tq ok">✓ tekshirildi</span>';
@@ -569,19 +619,58 @@ function render(){
   const U=S.Y.filter(r=>!isUsd(r));
   const gIn=sum(U.filter(r=>r.bolim==='umumiy'&&r.tur==='kirim'));
   const out=sum(U.filter(r=>r.tur==='chiqim'&&!hisobOnly(r)));
-  const bal=gIn-out,ub=wallet(S.Y,'usd');
+  const KH=S.K&&S.K.hamyon;const bal=KH?+KH.naqd.kerak+ +KH.karta.kerak:gIn-out,ub=avU();
   $('g-usd').textContent=fU(ub);$('g-usd').classList.toggle('neg',ub<0);
   const UU=S.Y.filter(isUsd);$('g-uin').textContent=fU(sumU(UU.filter(r=>r.bolim==='umumiy'&&r.tur==='kirim')));$('g-uout').textContent=fU(sumU(UU.filter(r=>r.tur==='chiqim')));
   $('g-bal').className='bal-v num'+(bal<0?' neg':'');$('g-bal').innerHTML=(bal<0?'−':'')+fmt(Math.abs(bal))+'<small>so\'m</small>';
   $('g-in').textContent=fmt(gIn);$('g-out').textContent=fmt(out);
   $('g-hist-l').innerHTML=`<div style="color:#D9CFBD">${items(S.Y.filter(r=>r.bolim==='umumiy'),'umumiy',{empty:'Prixod hali kiritilmagan'})}</div>`;
-  $('perbar').classList.toggle('hide',S.tab==='obyekt'||S.tab==='nazorat');
+  $('perbar').classList.toggle('hide',['obyekt','nazorat','kassa'].includes(S.tab));$('ai-card').classList.toggle('hide',S.tab==='kassa');
   const sv=S.Y.filter(r=>r.tasdiq==='savol');
   const ban=sv.length&&S.view===S.user.id?`<div class="banner">Kassada ${sv.length} ta yozuvingiz bo'yicha savol bor — pastdagi qizil yozuvlarni tekshirib, tuzating.</div>`:'';
-  $('main').innerHTML=S.tab==='nazorat'?rNazorat():ban+(S.tab==='obyekt'?rObyekt():S.tab==='ishga_oid'?rIsh():rShaxsiy());
+  if(S.tab==='kassa'){const a=document.activeElement&&document.activeElement.id;$('main').innerHTML=ban+rKassa();ksHis();if(a&&/^ks-/.test(a)&&$(a))$(a).focus();return;}
+  $('main').innerHTML=S.tab==='nazorat'?rNazorat():ban+ksEslat()+(S.tab==='obyekt'?rObyekt():S.tab==='ishga_oid'?rIsh():rShaxsiy());
   if(S.tab==='obyekt'){const c=document.querySelector('.chip.on');c&&c.scrollIntoView({inline:'center',block:'nearest'});}
   autoHint(S.tab);
 }
+
+// ── Kassa: kun oxirida sanash va yopish ──
+const KN={naqd:"Naqd so'm",karta:"Karta (so'm)",usd:'Dollar'};const KV={naqd:'',karta:'',usd:'',sabab:'',och:false};
+const kf=(h,n)=>h==='usd'?fU(n):(n<0?'−':'')+fmt(Math.abs(n))+" so'm";
+const kson=x=>{const t=String(x).replace(/[\s$]/g,'').replace(',','.');if(t==='')return null;const v=Number(t);return isFinite(v)&&v>=0?v:NaN;};
+function ksEslat(){const K=S.K;if(!K||ro()||(K.bugun&&!K.bugun.savol))return '';
+  if(S.prof.rol!=='Menejer'&&!K.boshi_sana)return '';
+  const t=!K.hamyon?['Birinchi sanoq','Qo\'lingizdagi pulni sanab yozing, hisob shundan boshlanadi']:K.bugun?['Kassir savol berdi',K.bugun.savol]:['Kassa hali yopilmagan','Kun oxirida pulni sanab, yoping'];
+  return `<button class="ks-n" onclick="setTab('kassa')"><div><b>${esc(t[0])}</b>${esc(t[1])}</div><span>Ochish</span></button>`;}
+function rKassa(){const K=S.K;if(!K)return `<div class="card"><div class="empty">${esc(S.Kx||'Kassa yuklanmadi. Sahifani yangilang.')}</div></div>`;
+  const B=K.bugun,H=K.hamyon;
+  if(B&&!KV.och){const f=B.farq,mos=!f||['naqd','karta','usd'].every(h=>Math.abs(+f[h])<(h==='usd'?1:1000));
+    return `<div class="card ks-k"><div class="ct">${B.birinchi?'Birinchi sanoq yozildi':'Kassa yopildi'}</div><div class="cs">${kunNom(K.kun)} · ${new Date(B.at).toLocaleTimeString('ru-RU',{timeZone:'Asia/Tashkent',hour:'2-digit',minute:'2-digit'})}</div></div>
+    <div class="card">${['naqd','karta','usd'].map(h=>`<div class="ks-r" style="${h==='naqd'?'border:0':''}"><span>${KN[h]}${f&&+f[h]&&Math.abs(+f[h])>=(h==='usd'?1:1000)?`<div class="neg" style="font-size:13px">${kf(h,Math.abs(+f[h]))} ${+f[h]<0?'kam':"ortiq"}</div>`:''}</span><b>${kf(h,+B.sanoq[h])}</b></div>`).join('')}
+    ${B.sabab?`<div class="cs" style="margin-top:8px;font-size:14px">Sabab: ${esc(B.sabab)}</div>`:''}
+    <div style="margin-top:10px">${B.tasdiq?'<span class="tq ok">✓ Kassir tasdiqladi</span>':B.savol?`<div class="it-q" style="font-size:14px">Kassir so'radi: ${esc(B.savol)}</div>`:`<span class="tq ${mos?'ok':'wait'}">${B.birinchi?'hisob shundan boshlanadi':mos?'mos':'farq bor'}</span> <span class="tq wait">kassir tekshiradi</span>`}</div>
+    ${B.tasdiq?'':`<button class="btn ghost full mt" onclick="KV.och=true;render()">Qayta sanash</button>`}</div>`;}
+  const inp=h=>`<label class="lab mt" for="ks-${h}">${H?'Hozir sanadim':KN[h]}</label><input class="f num ks-i" id="ks-${h}" inputmode="decimal" autocomplete="off" placeholder="0" value="${esc(KV[h])}" oninput="ksYoz('${h}',this)"><div class="ks-f" id="ks-${h}-f" aria-live="polite"></div>`;
+  if(!H||(B&&B.birinchi))return `<div class="card ks-k"><div class="ct">Birinchi sanoq</div><div class="cs" style="font-size:14px;line-height:1.5">Qo'lingizda hozir qancha pul bo'lsa, sanab yozing. Eski qoldiq hisobga olinmaydi, hisob shu yerdan toza boshlanadi.</div></div>
+    <div class="card">${['naqd','karta','usd'].map(inp).join('')}<div class="cs">Pul bo'lmasa, 0 yozing.</div><button class="btn gold full mt" id="ks-b" onclick="ksYop()">Sanoqni saqlash</button></div>`;
+  return `<div class="card ks-k"><div class="ct">Kassani yopish</div><div class="cs" style="font-size:14px">${kunNom(K.kun)} · bugun ${K.yozuv} ta yozuv. Avval hamma kirim-chiqimni yozing, keyin sanang.</div></div>
+  ${['naqd','karta','usd'].map(h=>{const x=H[h];return `<div class="card"><div class="ct">${KN[h]}</div><div style="margin-top:6px"><div class="ks-r" style="border:0"><span>Oldingi sanoqda (${kunNom(K.boshi_sana).toLowerCase()})</span><b>${kf(h,+x.boshi)}</b></div>${+x.kirdi?`<div class="ks-r"><span>Kirdi</span><b class="pos">+${kf(h,+x.kirdi)}</b></div>`:''}${+x.chiqdi?`<div class="ks-r"><span>Chiqdi</span><b>−${kf(h,+x.chiqdi)}</b></div>`:''}<div class="ks-r"><span><b>Bo'lishi kerak</b></span><b class="${+x.kerak<0?'neg':''}">${kf(h,+x.kerak)}</b></div></div>${inp(h)}</div>`;}).join('')}
+  <div class="card hide" id="ks-sw"><label class="lab" for="ks-sabab">Farqning sababi</label><textarea class="f" id="ks-sabab" rows="2" placeholder="masalan: taksi, yozish esdan chiqibdi" oninput="KV.sabab=this.value">${esc(KV.sabab)}</textarea><div class="cs" style="margin-top:6px">Yozuv esdan chiqqan bo'lsa, avval uni yozib qo'ying: farq o'zi yo'qoladi.</div></div>
+  <button class="btn gold full mt" id="ks-b" onclick="ksYop()">Kassani yopish</button>`;}
+function ksYoz(h,el){const a=kson(el.value);if(a!==null&&!isNaN(a)&&/^\d[\d\s]*$/.test(el.value)){const b=fmt(a);if(b!==el.value)el.value=b;}KV[h]=el.value;ksHis();}
+function ksHis(){if(!$('ks-b'))return;const H=S.K.hamyon,bz=!H||(S.K.bugun&&S.K.bugun.birinchi);let farq=false;
+  ['naqd','karta','usd'].forEach(h=>{const el=$('ks-'+h+'-f'),v=kson(KV[h]);el.className='ks-f';
+    if(v===null){el.textContent='';return;}if(isNaN(v)){el.textContent='Faqat son yozing';el.classList.add('neg');return;}
+    if(bz){el.textContent=v>=1000?kf(h,v):'';return;}
+    const d=Math.round((v-(+H[h].kerak))*100)/100;if(Math.abs(d)<(h==='usd'?1:1000)){el.textContent='✓ Mos';el.classList.add('pos');}
+    else{farq=true;el.textContent=`${kf(h,Math.abs(d))} ${d<0?'kam':'ortiq'}`;el.classList.add('neg');}});
+  if($('ks-sw'))$('ks-sw').classList.toggle('hide',!farq);return farq;}
+async function ksYop(){const v={};for(const h of['naqd','karta','usd']){v[h]=kson(KV[h]);if(v[h]===null||isNaN(v[h])){toast(KN[h]+": sanab yozing. Yo'q bo'lsa, 0");$('ks-'+h).focus();return;}}
+  if(v.usd>=10000&&!(await ask(`Dollar: ${fmt(v.usd)}. Bu so'm emasmi? To'g'ri bo'lsa, davom eting.`)))return;
+  if(ksHis()&&KV.sabab.trim().length<3){toast('Farqning sababini yozing');$('ks-sabab').focus();return;}
+  const b=$('ks-b');b.disabled=true;const {data,error}=await db.rpc('kassa_yop',{p_naqd:v.naqd,p_karta:v.karta,p_usd:v.usd,p_sabab:KV.sabab.trim()||null});b.disabled=false;
+  if(error){toast(error.message);return;}
+  S.K=data;Object.assign(KV,{naqd:'',karta:'',usd:'',sabab:'',och:false});hap();toast(data.bugun.birinchi?'Sanoq saqlandi':'Kassa yopildi');render();window.scrollTo({top:0,behavior:'smooth'});}
 
 // ── Nazorat (kassir / rahbar) ──
 function rNazorat(){
